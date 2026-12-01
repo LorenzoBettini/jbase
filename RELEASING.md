@@ -42,9 +42,26 @@ and `updates/<major>.x/<major>.<minor>.x` composites, preserves previous
 releases, and pushes a Git commit with the site changes.
 Check the published site at <https://lorenzobettini.github.io/jbase-releases/>.
 
-To preview the release, add `-Dp2composite.deploy.dryRun=true` to the deploy
-command. The plugin fetches the existing site and prepares the result in
-`jbase.site/target/p2-staging`. Inspect the staged files there before publishing.
+### Preview the composite release
+
+Run the full release build in dry-run mode:
+
+```sh
+./mvnw -f jbase.releng/pom.xml -Prelease-composite clean deploy \
+  -Dp2composite.deploy.dryRun=true -Dshow
+```
+
+To preview only the site and the reactor projects it depends on, use:
+
+```sh
+./mvnw -f jbase.releng/pom.xml -Prelease-composite -pl :jbase.site -am clean deploy \
+  -Dp2composite.deploy.dryRun=true -Dshow
+```
+
+The plugin fetches the existing site and prepares the result in
+`jbase.site/target/p2-staging` without committing or pushing. The optional
+`-Dshow` flag logs the name, staging directory, and resulting child
+locations for each updated composite.
 
 ## Upload Maven artifacts to Central
 

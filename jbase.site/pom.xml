@@ -40,6 +40,7 @@
       <properties>
         <p2composite-maven-plugin.version>0.0.1-SNAPSHOT</p2composite-maven-plugin.version>
         <p2.site.stagingDirectory>${project.build.directory}/p2-staging</p2.site.stagingDirectory>
+        <show>false</show>
       </properties>
       <build>
         <plugins>
@@ -122,6 +123,7 @@
                     <composite>
                       <outputDirectory>${p2.site.stagingDirectory}/updates/${parsedVersion.majorVersion}.x/${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</outputDirectory>
                       <name>${site.label} ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</name>
+                      <show>${show}</show>
                       <childrenToAdd>
                         <childToAdd>../../../releases/${qualifiedVersion}</childToAdd>
                       </childrenToAdd>
@@ -129,6 +131,7 @@
                     <composite>
                       <outputDirectory>${p2.site.stagingDirectory}/updates/${parsedVersion.majorVersion}.x</outputDirectory>
                       <name>${site.label} ${parsedVersion.majorVersion}.x</name>
+                      <show>${show}</show>
                       <childrenToAdd>
                         <childToAdd>${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</childToAdd>
                       </childrenToAdd>
@@ -136,6 +139,7 @@
                     <composite>
                       <outputDirectory>${p2.site.stagingDirectory}</outputDirectory>
                       <name>${site.label} All Versions</name>
+                      <show>${show}</show>
                       <childrenToAdd>
                         <childToAdd>updates/${parsedVersion.majorVersion}.x</childToAdd>
                       </childrenToAdd>
