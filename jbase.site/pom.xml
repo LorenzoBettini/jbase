@@ -15,10 +15,32 @@
   <artifactId>jbase.site</artifactId>
   <packaging>eclipse-repository</packaging>
 
+  <dependencies>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>jbase.sdk</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>jbase.ui.feature</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>jbase.lib.feature</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+
   <profiles>
     <profile>
       <!-- Activate this profile to perform the release -->
       <id>release-composite</id>
+      <properties>
+        <p2composite-maven-plugin.version>0.0.1-SNAPSHOT</p2composite-maven-plugin.version>
+        <p2.site.stagingDirectory>${project.build.directory}/p2-staging</p2.site.stagingDirectory>
+      </properties>
       <build>
         <plugins>
           <plugin>
@@ -32,89 +54,12 @@
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>build-helper-maven-plugin</artifactId>
             <executions>
-              <!-- sets the following properties that we use in our Ant scripts
-                parsedVersion.majorVersion
-                parsedVersion.minorVersion
-                bound by default to the validate phase
-              -->
+              <!-- Provides parsedVersion.majorVersion and parsedVersion.minorVersion. -->
               <execution>
                 <id>parse-version</id>
                 <goals>
                   <goal>parse-version</goal>
                 </goals>
-              </execution>
-            </executions>
-          </plugin>
-          <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>exec-maven-plugin</artifactId>
-            <configuration>
-              <executable>git</executable>
-            </configuration>
-            <executions>
-              <execution>
-                <id>git-clone</id>
-                <phase>prepare-package</phase>
-                <goals>
-                  <goal>exec</goal>
-                </goals>
-                <configuration>
-                  <arguments>
-                    <argument>clone</argument>
-                    <argument>--depth=1</argument>
-                    <argument>-b</argument>
-                    <argument>master</argument>
-                    <argument>${github-update-repo}</argument>
-                    <argument>${github-local-clone}</argument>
-                  </arguments>
-                </configuration>
-              </execution>
-              <execution>
-                <id>git-add</id>
-                <phase>verify</phase>
-                <goals>
-                  <goal>exec</goal>
-                </goals>
-                <configuration>
-                  <arguments>
-                    <argument>-C</argument>
-                    <argument>${github-local-clone}</argument>
-                    <argument>add</argument>
-                    <argument>-A</argument>
-                  </arguments>
-                </configuration>
-              </execution>
-              <execution>
-                <id>git-commit</id>
-                <phase>verify</phase>
-                <goals>
-                  <goal>exec</goal>
-                </goals>
-                <configuration>
-                  <arguments>
-                    <argument>-C</argument>
-                    <argument>${github-local-clone}</argument>
-                    <argument>commit</argument>
-                    <argument>-m</argument>
-                    <argument>Release ${qualifiedVersion}</argument>
-                  </arguments>
-                </configuration>
-              </execution>
-              <execution>
-                <id>git-push</id>
-                <phase>deploy</phase>
-                <goals>
-                  <goal>exec</goal>
-                </goals>
-                <configuration>
-                  <arguments>
-                    <argument>-C</argument>
-                    <argument>${github-local-clone}</argument>
-                    <argument>push</argument>
-                    <argument>origin</argument>
-                    <argument>master</argument>
-                  </arguments>
-                </configuration>
               </execution>
             </executions>
           </plugin>
@@ -140,89 +85,63 @@
                   </resources>
                 </configuration>
               </execution>
-              <execution>
-                <id>copy-repository</id>
-                <phase>package</phase>
-                <goals>
-                  <goal>copy-resources</goal>
-                </goals>
-                <configuration>
-                  <outputDirectory>${current-release-directory}</outputDirectory>
-                  <resources>
-                    <resource>
-                      <directory>${project.build.directory}/repository</directory>
-                    </resource>
-                  </resources>
-                </configuration>
-              </execution>
             </executions>
           </plugin>
           <plugin>
-            <groupId>org.eclipse.tycho.extras</groupId>
-            <artifactId>tycho-eclipserun-plugin</artifactId>
-            <configuration>
-              <applicationsArgs>
-                <args>-application</args>
-                <args>org.eclipse.ant.core.antRunner</args>
-                <args>-buildfile</args>
-                <args>${ant-files-path}/packaging-p2composite.ant</args>
-                <args>p2.composite.add</args>
-                <args>-Dsite.label="${site.label}"</args>
-                <args>-Dcomposite.base.dir=${github-local-clone}</args>
-                <args>-DunqualifiedVersion=${unqualifiedVersion}</args>
-                <args>-DbuildQualifier=${buildQualifier}</args>
-                <args>-DparsedVersion.majorVersion=${parsedVersion.majorVersion}</args>
-                <args>-DparsedVersion.minorVersion=${parsedVersion.minorVersion}</args>
-              </applicationsArgs>
-              <repositories>
-                <repository>
-                  <id>${eclipse-version}</id>
-                  <layout>p2</layout>
-                  <url>https://download.eclipse.org/releases/${eclipse-version}</url>
-                </repository>
-              </repositories>
-              <dependencies>
-                <dependency>
-                  <artifactId>org.eclipse.ant.core</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.apache.ant</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.equinox.p2.repository.tools</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.equinox.p2.core.feature</artifactId>
-                  <type>eclipse-feature</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.equinox.p2.extras.feature</artifactId>
-                  <type>eclipse-feature</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.osgi.compatibility.state</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.equinox.ds</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-                <dependency>
-                  <artifactId>org.eclipse.core.net</artifactId>
-                  <type>eclipse-plugin</type>
-                </dependency>
-              </dependencies>
-            </configuration>
+            <groupId>io.github.lorenzobettini.p2utils</groupId>
+            <artifactId>p2composite-maven-plugin</artifactId>
+            <version>${p2composite-maven-plugin.version}</version>
+            <extensions>true</extensions>
             <executions>
               <execution>
-                <id>add-p2-composite-repository</id>
-                <phase>package</phase>
+                <id>deploy-p2-site</id>
+                <phase>deploy</phase>
                 <goals>
-                  <goal>eclipse-run</goal>
+                  <goal>deploy</goal>
                 </goals>
+                <configuration>
+                  <transport>git</transport>
+                  <remote>${github-update-repo}</remote>
+                  <branch>master</branch>
+                  <stagingDirectory>${p2.site.stagingDirectory}</stagingDirectory>
+                  <git>
+                    <commitMessage>Release ${qualifiedVersion}</commitMessage>
+                  </git>
+                  <copies>
+                    <copy>
+                      <sourceDirectory>${project.build.directory}/repository</sourceDirectory>
+                      <copyAs>releases/${qualifiedVersion}</copyAs>
+                    </copy>
+                    <copy>
+                      <sourceDirectory>${project.build.directory}/repository</sourceDirectory>
+                      <copyAs>latest</copyAs>
+                      <replace>true</replace>
+                    </copy>
+                  </copies>
+                  <composites>
+                    <composite>
+                      <outputDirectory>${p2.site.stagingDirectory}/updates/${parsedVersion.majorVersion}.x/${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</outputDirectory>
+                      <name>${site.label} ${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</name>
+                      <childrenToAdd>
+                        <childToAdd>../../../releases/${qualifiedVersion}</childToAdd>
+                      </childrenToAdd>
+                    </composite>
+                    <composite>
+                      <outputDirectory>${p2.site.stagingDirectory}/updates/${parsedVersion.majorVersion}.x</outputDirectory>
+                      <name>${site.label} ${parsedVersion.majorVersion}.x</name>
+                      <childrenToAdd>
+                        <childToAdd>${parsedVersion.majorVersion}.${parsedVersion.minorVersion}.x</childToAdd>
+                      </childrenToAdd>
+                    </composite>
+                    <composite>
+                      <outputDirectory>${p2.site.stagingDirectory}</outputDirectory>
+                      <name>${site.label} All Versions</name>
+                      <childrenToAdd>
+                        <childToAdd>updates/${parsedVersion.majorVersion}.x</childToAdd>
+                      </childrenToAdd>
+                    </composite>
+                  </composites>
+                </configuration>
               </execution>
             </executions>
           </plugin>

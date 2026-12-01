@@ -13,15 +13,38 @@ Run the normal verification build first, since `release-composite` skips tests:
 
 ## Publish the composite Eclipse update site
 
+To build just the update site and its reactor dependencies for inspection, run:
+
+```sh
+./mvnw -f jbase.releng/pom.xml verify -pl :jbase.site -am
+```
+
+Tycho writes the repository to `jbase.site/target/repository`.
+
+The release profile uses `p2composite-maven-plugin:0.0.1-SNAPSHOT`. From the
+p2utils checkout, use Maven 3.9.9 or later to install the plugin into the local
+Maven repository used by Jbase:
+
+```sh
+mvn install
+```
+
+Return to the Jbase repository root and run:
+
 ```sh
 ./mvnw -f jbase.releng/pom.xml -Prelease-composite clean deploy
 ```
 
-The `release-composite` profile builds the p2 repository, clones `jbase-releases`,
-copies the repository into its versioned `releases/` directory, and updates the
-composite repositories for all releases and the relevant major and minor versions.
-It commits and pushes those changes to the `master` branch of `jbase-releases`.
+The plugin clones the `master` branch of `jbase-releases`, copies the Tycho-built
+repository into `releases/<qualifiedVersion>`, and replaces the contents of
+`latest/` with the same repository. It updates the root, `updates/<major>.x`,
+and `updates/<major>.x/<major>.<minor>.x` composites, preserves previous
+releases, and pushes a Git commit with the site changes.
 Check the published site at <https://lorenzobettini.github.io/jbase-releases/>.
+
+To preview the release, add `-Dp2composite.deploy.dryRun=true` to the deploy
+command. The plugin fetches the existing site and prepares the result in
+`jbase.site/target/p2-staging`. Inspect the staged files there before publishing.
 
 ## Upload Maven artifacts to Central
 
