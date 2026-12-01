@@ -181,18 +181,9 @@
 
     <smoke.tests.skip>false</smoke.tests.skip>
 
-    <!-- since this is used in the pluginManagement section, we need to make 
-      sure the path always points to this pom's directory; project.basedir will 
-      always point to the directory of the pom where the pluginManagement's plugins 
-      are used -->
-    <ant-files-path>${project.basedir}/../jbase.parent/ant</ant-files-path>
-
     <!-- properties for deploying the composite update site
       on GitHub Pages -->
     <github-update-repo>git@github.com:LorenzoBettini/jbase-releases.git</github-update-repo>
-    <github-local-clone>${project.build.directory}/checkout</github-local-clone>
-    <releases-directory>${github-local-clone}/releases</releases-directory>
-    <current-release-directory>${releases-directory}/${qualifiedVersion}</current-release-directory>
     <!-- The label for the Composite sites -->
     <site.label>Jbase Site</site.label>
   </properties>
