@@ -29,6 +29,10 @@ or you can use the update site of a specific major version, for example, for ver
 
 https://lorenzobettini.github.io/jbase-releases/updates/0.x
 
+The latest version is always available at
+
+https://lorenzobettini.github.io/jbase-releases/latest
+
 ## Maven Artifacts
 
 Maven Artifacts for Jbase are available from Maven Central (both releases and snapshots), in case you need to process your DSL files with the _xtext-maven-plugin_.  An example can be found in the project *jbase.example.client.maven*.
