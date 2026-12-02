@@ -36,6 +36,7 @@
     <module>../jbase.tests</module>
     <module>../jbase.ui.tests</module>
     <module>../jbase.tests.report</module>
+    <module>../jbase.coverage</module>
     <module>../jbase.example.purejbase</module>
     <module>../jbase.example.purejbase.ide</module>
     <module>../jbase.example.purejbase.ui</module>

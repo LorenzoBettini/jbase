@@ -61,6 +61,9 @@ For versions earlier than version 1.x the groupId and artifactId are as follows
 
 Jbase assumes that you are already familiar with Xtext and in particular with Xbase concepts.
 
+For build, test, and code coverage instructions, see
+[DEVELOPMENT.md](DEVELOPMENT.md).
+
 Contributor guides explain the Xbase integration for
 [lambda expressions](docs/LAMBDA_EXPRESSIONS.md),
 [method and constructor references](docs/METHOD_REFERENCES.md),
