@@ -1,4 +1,4 @@
-package jbase.tests;
+package jbase.ui.tests;
 
 import static org.junit.Assert.assertEquals;
 

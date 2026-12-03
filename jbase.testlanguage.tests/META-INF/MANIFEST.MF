@@ -6,7 +6,6 @@ Bundle-Version: 1.2.0.qualifier
 Bundle-SymbolicName: jbase.testlanguage.tests; singleton:=true
 Bundle-ActivationPolicy: lazy
 Require-Bundle: jbase.testlanguage;visibility:=reexport,
- jbase.testlanguage.ui,
  org.eclipse.core.runtime,
  org.eclipse.xtext.xbase.lib;bundle-version="2.13.0",
  org.eclipse.ui.workbench;resolution:=optional,
