@@ -38,7 +38,7 @@
       <!-- Activate this profile to perform the release -->
       <id>release-composite</id>
       <properties>
-        <p2composite-maven-plugin.version>0.0.1-SNAPSHOT</p2composite-maven-plugin.version>
+        <p2composite-maven-plugin.version>0.0.1</p2composite-maven-plugin.version>
         <p2.site.stagingDirectory>${project.build.directory}/p2-staging</p2.site.stagingDirectory>
         <show>false</show>
       </properties>

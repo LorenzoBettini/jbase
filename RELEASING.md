@@ -21,15 +21,8 @@ To build just the update site and its reactor dependencies for inspection, run:
 
 Tycho writes the repository to `jbase.site/target/repository`.
 
-The release profile uses `p2composite-maven-plugin:0.0.1-SNAPSHOT`. From the
-p2utils checkout, use Maven 3.9.9 or later to install the plugin into the local
-Maven repository used by Jbase:
-
-```sh
-mvn install
-```
-
-Return to the Jbase repository root and run:
+The release profile resolves `p2composite-maven-plugin:0.0.1` from Maven
+Central. From the Jbase repository root, run:
 
 ```sh
 ./mvnw -f jbase.releng/pom.xml -Prelease-composite clean deploy
