@@ -1,42 +1,117 @@
 # Unsupported Java features and known compatibility gaps
 
-Last reviewed: 2026-11-21.
+Last reviewed on 2026-12-07.
 
-All permanent Java 21 expression and statement gaps **identified by the audit below**
-are marked implemented. This does not establish full Java 21 expression conformance:
-the audit and compilation showcase are finite sets of examples, and untested forms
-or combinations may still have parsing, validation, generation, or runtime gaps.
-Qualified `this` and qualified `super` are covered by the focused checks below.
-Java 21 made record patterns and pattern matching for `switch` permanent; both are
-covered below. Its new qualified enum `case` constants are covered by
-`JbaseRecordPatternTest`. No unsupported permanent Java 21 expression syntax is
-currently known within this audit's scope.
+This review covers language changes from Java 21 through Java 25 and revisits
+the open items from the Java 21 audit. The scope includes expressions, blocks,
+statements, local types, anonymous class expressions and relevant lexical forms.
+Top-level compilation units, modules and general class and member declarations
+belong to the embedding language. The audit uses the Java 25 JLS chapters on
+[blocks, statements and patterns](https://docs.oracle.com/javase/specs/jls/se25/html/jls-14.html),
+[expressions](https://docs.oracle.com/javase/specs/jls/se25/html/jls-15.html) and
+[lexical structure](https://docs.oracle.com/javase/specs/jls/se25/html/jls-3.html).
 
-The audit covers the permanent expression and block/statement language in
-[JLS chapter 14](https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html) and
-[JLS chapter 15](https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html),
-including relevant [lexical forms](https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html).
-Top-level compilation units, modules, and general class/member declaration syntax
-are outside this scope. Local types and anonymous class expressions are included.
-Java 21 preview features are listed separately below.
+The Java 25 review compares representative JbaseTestlanguage snippets with JDK 25
+`javac` and checks generated Java where relevant. The completed Java 21 items
+retain their original regression evidence. Examples that use records, sealed
+hierarchies, annotations or inner classes can use Java fixtures compiled outside
+Jbase. When implementing a gap, add focused regression tests and update
+[AllJavaFeaturesTest](jbase.tests/src/jbase/tests/AllJavaFeaturesTest.java).
 
-Suspected gaps were checked with independent JbaseTestlanguage parsing and
-compilation-helper probes and corresponding sources compiled by JDK 21 `javac`.
-The permanent-feature examples compile without preview enabled. Examples that use
-records, sealed hierarchies, annotations, or inner classes assume externally
-compiled Java fixtures, so their expression support is tested independently of
-Jbase's ability to declare those types. Recovered invalid models can crash the
-compiler; such crashes are recorded as failures, not successful language support.
-Generated Java was also inspected where relevant, since compilation alone does
-not establish that values and evaluation behavior are preserved.
+## Unsupported permanent features
 
-The completed items below are confirmed implementations, not a proof of conformance
-for every combination of Java typing, overload resolution, control flow, and
-run-time semantics. Existing positive tests establish the particular forms they cover.
-Completed items are checked. On implementation, add focused regression tests and
-update [AllJavaFeaturesTest](jbase.tests/src/jbase/tests/AllJavaFeaturesTest.java).
+### [ ] Unnamed variables and patterns
 
-## Permanent Java 21 audit items
+Java 22 made unnamed variables and patterns permanent (JEP 456). Jbase rejects
+bare `_` as a record component pattern and multiple patterns in one switch
+label. It also reports duplicate variables for repeated `_` declarations in the
+same scope and for repeated `_` lambda parameters. See Oracle's
+[unnamed variables and patterns guide](https://docs.oracle.com/en/java/javase/25/language/unnamed-variables-patterns.html).
+
+Assuming an external record `Point(int x, int y)`, these forms compile in Java 25:
+
+```java
+Object value = new Point(1, 2);
+if (value instanceof Point(int x, _)) System.out.println(x);
+int kind = switch (value) {
+    case String _, Integer _ -> 1;
+    default -> 0;
+};
+int _ = 1;
+int _ = 2;
+java.util.function.IntBinaryOperator select = (_, _) -> 1;
+```
+
+Simple cases such as `value instanceof String _` and `case String _ -> 1;`
+preserve the underscore in generated Java and compile on Java 25. An individual
+`_` local or lambda parameter compiles as an ordinary named variable. Jbase
+accepts both `int _;` and `int _ = 1; System.out.println(_);`. Java requires an
+initializer in an unnamed local variable declaration statement and forbids
+reading `_`.
+
+### [ ] Other local type declarations
+
+Local enum, record and interface declarations remain unsupported:
+
+```java
+enum Choice { ONE }
+record Item(int value) {}
+interface Marker {}
+```
+
+These declarations require host syntax, JVM model inference and validation.
+See the completed reusable local class support below.
+
+## Java 25 preview features
+
+### [ ] Primitive types in patterns, `instanceof` and `switch`
+
+Java 25 includes the third preview of this feature (JEP 507), which requires
+`--enable-preview`. Jbase rejects primitive targets such as `byte` in
+`instanceof` and requires an explicit primitive component pattern to match the
+record component's declared type exactly. Its enhanced switch validator rejects
+primitive `boolean`, `long`, `float` and `double` selectors. See the
+[Java 25 preview specification](https://docs.oracle.com/javase/specs/jls/se25/preview/specs/primitive-types-in-patterns-instanceof-switch-jls.html).
+
+```java
+int number = 42;
+boolean fits = number instanceof byte;
+var point = new Point(1, 2); // Point(int x, int y)
+if (point instanceof Point(byte x, int y)) System.out.println(x + y);
+long value = 42L;
+int result = switch (value) {
+    case 42L -> 1;
+    default -> 0;
+};
+```
+
+Jbase supports record patterns that use the component's declared primitive
+type, such as `Point(int x, int y)`, and reference-type patterns on boxed
+switch selectors.
+
+## Java 25 declaration and import features
+
+Java 25 finalized three features that affect how a host language defines its
+source files, imports or constructors.
+
+- **Module import declarations (JEP 511).** The shared Jbase import rule
+  handles ordinary and static imports. A module import such as
+  `import module java.base;` requires grammar and scope extensions.
+  [Java 25 module import declarations](https://docs.oracle.com/en/java/javase/25/language/module-import-declarations.html)
+- **Compact source files and instance main methods (JEP 512).** A host that
+  wants to accept source such as `void main() { IO.println("Hello"); }` must
+  define the source-file structure and entry point.
+  [Java 25 compact source files and instance main methods](https://docs.oracle.com/en/java/javase/25/language/compact-source-files-instance-main-methods.html)
+- **Flexible constructor bodies (JEP 513).** Statements before an explicit
+  `super(...)` or `this(...)` call require host support for constructor
+  declarations and early-construction rules. Jbase's local-class extension
+  leaves constructor syntax to the host.
+  [Java 25 flexible constructor bodies](https://docs.oracle.com/en/java/javase/25/language/flexible-constructor-bodies.html)
+
+## Completed Java 21 audit items
+
+Java 21 made record patterns and pattern matching for `switch` permanent.
+`JbaseRecordPatternTest` also covers qualified enum `case` constants.
 
 ### [x] Qualified `this` and qualified `super`
 
@@ -117,7 +192,7 @@ int result = switch (value) {
 **Implemented:** `Long`, `Boolean`, `Float`, and `Double` remain reference selector
 types during validation. Type patterns, guards, null labels, arrow rules and colon
 groups compile and execute with native Java switch syntax. Primitive `long`,
-`boolean`, `float`, and `double` selectors remain rejected for Java 21.
+`boolean`, `float`, and `double` selectors require the preview described above.
 Covered by `JbaseEnhancedSwitchTest` and `AllJavaFeaturesTest`; the changed validator
 method has 100% instruction, branch and line coverage.
 
@@ -405,7 +480,7 @@ opts in to whole-source translation; default DSLs keep partial reparsing.
 Covered by `JbaseJavaEscapeTest`, `JbaseTextBlockTest`, and `AllJavaFeaturesTest`;
 see the [Java escape sequences guide](docs/ESCAPE_SEQUENCES.md).
 
-## Java features that are not related to expressions and statements
+## Completed local class integration
 
 ### [x] Reusable local class support
 
@@ -429,20 +504,6 @@ Covered by `JbaseLocalClassTest`, `JbaseFormatterTest`, `AllJavaFeaturesTest` an
 Domainmodel's compiler, parsing/serialization and formatter tests. See
 [Local classes](docs/LOCAL_CLASSES.md) for the Domainmodel integration walkthrough
 and the implementation and test class reference.
-
-### [ ] Other local type declarations
-
-Local enum, record and interface declarations remain unsupported:
-
-```java
-enum Choice { ONE }
-record Item(int value) {}
-interface Marker {}
-```
-
-These require separate host syntax, model inference and validation; named local
-class support does not implement them.
-
 
 ## Completed gaps from the compilation showcase
 
@@ -541,38 +602,17 @@ covers model dimensions, primitive and reference types, generated Java, runtime
 class objects, annotations, and serialization of parsed and edited dimensions.
 Both multidimensional examples also appear in `AllJavaFeaturesTest`.
 
-## Java 21 preview expression and statement features
+## Historical preview features
 
-These are separate from the permanent Java 21 language baseline. Oracle's
-[Java 21 language changes](https://docs.oracle.com/en/java/javase/21/language/java-language-changes-release.html)
-identify string templates and unnamed patterns and variables as preview features.
-The Java comparison probes for this section used JDK 21 with `--enable-preview --release 21`.
-Preview unnamed classes and instance main methods concern compilation-unit and
-member declarations, which are outside this document's expression scope.
+### String templates
 
-### [ ] String templates
+String templates (JEPs 430 and 459) were previewed in Java 21 and 22 and
+withdrawn before Java 23. See Oracle's
+[Java language changes by release](https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html).
 
 ```java
 String value = STR."answer \{1 + 2}";
 ```
 
-The processor/template syntax is rejected. Ordinary strings and text blocks are
-supported independently.
-
-### [ ] Full unnamed-pattern and unnamed-variable semantics
-
-Assuming an external record `Point(int x, int y)`:
-
-```java
-Object value = new Point(1, 2);
-if (value instanceof Point(int x, _)) System.out.println(x);
-```
-
-Unnamed component patterns such as the bare `_` above are not parsed. Named record
-patterns are supported. A single unused `_` local or lambda parameter can compile because Jbase renames it to an
-ordinary Java identifier. That alone does not implement the preview feature:
-multiple unnamed declarations in one scope and repeated unnamed lambda parameters
-must be allowed, and reading `_` must be forbidden. Jbase rejects the repeated
-forms as duplicate variables and accepts `int _ = 1; System.out.println(_);`,
-which the Java 21 preview compiler rejects. An unnamed type binding such as
-`value instanceof String _` also fails generated-Java compilation.
+Jbase rejects the former processor/template syntax. Ordinary strings and text
+blocks are supported.
