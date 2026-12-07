@@ -1,4 +1,4 @@
-This example uses Java 21, the _xtext-maven-plugin_, and the Jbase Maven artifacts.
+This example uses Java 25, the _xtext-maven-plugin_, and the Jbase Maven artifacts.
 
 From the repository root, install Jbase and the Jbasescript DSL into your local Maven repository:
 

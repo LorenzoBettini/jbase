@@ -2,7 +2,7 @@
 
 This guide covers building Jbase, running its tests, and checking focused or
 aggregate JaCoCo coverage. Run the commands from the repository root. The
-repository uses Java 21 and its Maven wrapper, `./mvnw`; the Tycho reactor
+repository uses Java 25 and its Maven wrapper, `./mvnw`; the Tycho reactor
 entry point is `jbase.releng/pom.xml`.
 
 ## Repository layout
@@ -23,7 +23,7 @@ entry point is `jbase.releng/pom.xml`.
 
 Keep Java source formatted with tabs, UTF-8, and no trailing whitespace; lines
 at or below 100 characters are preferred where practical. The source baseline
-is Java 21. Prefer AssertJ in tests, and avoid changing the Java version or
+is Java 25. Prefer AssertJ in tests, and avoid changing the Java version or
 adding dependencies unless required.
 
 Do not edit generated sources directly. The main grammar is

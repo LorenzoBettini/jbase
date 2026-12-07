@@ -9,13 +9,13 @@ import com.google.inject.Singleton;
 import jbase.testlanguage.JbaseTestlanguageRuntimeModule;
 import jbase.testlanguage.tests.JbaseTestlanguageInjectorProvider;
 
-public class Java21JbaseTestlanguageInjectorProvider extends JbaseTestlanguageInjectorProvider {
+public class Java25JbaseTestlanguageInjectorProvider extends JbaseTestlanguageInjectorProvider {
 
 	@Singleton
-	private static class Java21OnTheFlyJavaCompiler2 extends OnTheFlyJavaCompiler2 {
+	private static class Java25OnTheFlyJavaCompiler2 extends OnTheFlyJavaCompiler2 {
 		@Inject
-		public Java21OnTheFlyJavaCompiler2(ClassLoader scope) {
-			super(scope, JavaVersion.JAVA21);
+		public Java25OnTheFlyJavaCompiler2(ClassLoader scope) {
+			super(scope, JavaVersion.JAVA25);
 		}
 	}
 
@@ -30,7 +30,7 @@ public class Java21JbaseTestlanguageInjectorProvider extends JbaseTestlanguageIn
 
 			@SuppressWarnings("unused")
 			public Class<? extends OnTheFlyJavaCompiler2> bindOnTheFlyJavaCompiler2() {
-				return Java21OnTheFlyJavaCompiler2.class;
+				return Java25OnTheFlyJavaCompiler2.class;
 			}
 		};
 	}

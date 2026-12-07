@@ -25,10 +25,10 @@ import com.google.inject.Inject;
 
 import jbase.jbase.XJAnonymousClass;
 import jbase.testlanguage.validation.JbaseTestlanguageValidator;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseAnonymousClassTest extends JbaseAbstractCompilerTest {
 	@Inject
 	private ParseHelper<EObject> parser;

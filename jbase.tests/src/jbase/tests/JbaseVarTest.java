@@ -28,12 +28,12 @@ import jbase.jbase.JbaseFactory;
 import jbase.jbase.JbasePackage;
 import jbase.jbase.XJTryWithResourcesExistingResource;
 import jbase.jbase.XJVariableDeclaration;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import jbase.validation.JbaseIssueCodes;
 import jbase.validation.JbaseValidator;
 
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseVarTest extends JbaseAbstractCompilerTest {
 
 	@Inject

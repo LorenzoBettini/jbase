@@ -120,7 +120,7 @@ with guards and structural exhaustiveness checks.
 The scope rules follow [JLS 6.3](https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3).
 
 [JbaseInstanceOfPatternTest](../jbase.tests/src/jbase/tests/JbaseInstanceOfPatternTest.java)
-checks validation, native Java generation, Java 21 compilation, execution,
+checks validation, native Java generation, Java 25 compilation, execution,
 branch/boolean/loop scopes, name reuse, assignments, captures, and guard clauses.
 It also checks parameterized tests with full Java snapshots, compilation,
 execution and diagnostics for unchecked or incompatible conversions.

@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import static org.junit.Assert.*
 
 @RunWith(XtextRunner)
-@InjectWith(Java21InjectorProvider)
+@InjectWith(Java25InjectorProvider)
 class CompilerTest {
 
 	@Rule

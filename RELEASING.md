@@ -1,6 +1,6 @@
 # Releasing Jbase
 
-Run these commands from the repository root. Use Java 21 and the Maven wrapper.
+Run these commands from the repository root. Use Java 25 and the Maven wrapper.
 Before starting, check that the version in
 [`jbase.parent/ant/increment_versions.ant`](jbase.parent/ant/increment_versions.ant)
 matches the version being released. The release build needs SSH push access to

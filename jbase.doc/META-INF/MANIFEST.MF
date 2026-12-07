@@ -5,4 +5,4 @@ Bundle-SymbolicName: jbase.doc;singleton:=true
 Bundle-Version: 1.2.0.qualifier
 Bundle-Vendor: Lorenzo Bettini
 Require-Bundle: org.eclipse.help
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25

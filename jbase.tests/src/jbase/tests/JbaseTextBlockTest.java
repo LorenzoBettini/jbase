@@ -30,11 +30,11 @@ import com.google.inject.Inject;
 
 import jbase.conversion.JbaseTextBlockValueConverter;
 import jbase.conversion.JbasePretranslatedTextBlockValueConverter;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 
 /** Checks both the model value and the value of the emitted native Java text block. */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseTextBlockTest extends JbaseAbstractCompilerTest {
 
 	@Inject
