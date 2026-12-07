@@ -227,8 +227,8 @@ public class JbaseValidator extends AbstractJbaseValidator {
 		}
 		final var selector = getActualType(((XSwitchExpression) part.eContainer()).getSwitch());
 		for (final var pattern : JbaseSwitches.patterns(part).toList()) {
-			if (JbasePatternVariables.isNamed(pattern.variable()) || pattern.record() != null
-					&& !JbaseRecordPatterns.bindings(pattern.record()).isEmpty()) {
+			if (JbasePatternVariables.isNamed(pattern.variable()) || pattern.recordPattern() != null
+					&& !JbaseRecordPatterns.bindings(pattern.recordPattern()).isEmpty()) {
 				error("A case with multiple patterns cannot declare a named pattern variable",
 					pattern.type(), null, JbaseIssueCodes.INVALID_SWITCH);
 			}
@@ -271,8 +271,8 @@ public class JbaseValidator extends AbstractJbaseValidator {
 				final var type = toLightweightTypeReference(pattern.type());
 				if (earlier.stream().anyMatch(prior ->
 						toLightweightTypeReference(prior.type()).isAssignableFrom(type)
-						&& (prior.record() == null || pattern.record() != null
-							&& records.dominates(prior.record(), pattern.record(), types)))) {
+						&& (prior.recordPattern() == null || pattern.recordPattern() != null
+							&& records.dominates(prior.recordPattern(), pattern.recordPattern(), types)))) {
 					error("This case is dominated by a preceding pattern", pattern.type(), null,
 						IssueCodes.UNREACHABLE_CASE);
 				}

@@ -100,6 +100,7 @@ import jbase.util.JbaseExpressionHelper.BaseCase;
 import jbase.util.JbaseExpressionHelper.StepCase;
 import jbase.util.JbaseModelUtil;
 import jbase.util.JbaseSwitches;
+import jbase.util.JbaseSwitches.CasePattern;
 
 /**
  * Generates Java expressions and statements while retaining Xbase's ordinary lambda compiler.
@@ -1147,16 +1148,7 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 		if (part.getTypeGuard() != null) {
 			final var patterns = JbaseSwitches.patterns(part).iterator();
 			while (patterns.hasNext()) {
-				final var pattern = patterns.next();
-				if (pattern.isFinal()) {
-					appendable.append(FINAL_MODIFIER);
-				}
-				getTypeReferenceSerializer().serialize(pattern.type(), pattern.type().eContainer(), appendable);
-				if (pattern.record() != null) {
-					compileRecordPattern(pattern.record(), appendable);
-				} else {
-					appendable.append(" ").append(pattern.variable().getName());
-				}
+				compileCasePattern(patterns.next(), appendable);
 				if (patterns.hasNext()) {
 					appendable.append(", ");
 				}
@@ -1171,6 +1163,18 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 				appendable.append(", ");
 				internalToJavaExpression(label, appendable);
 			}
+		}
+	}
+
+	private void compileCasePattern(final CasePattern pattern, final ITreeAppendable appendable) {
+		if (pattern.isFinal()) {
+			appendable.append(FINAL_MODIFIER);
+		}
+		getTypeReferenceSerializer().serialize(pattern.type(), pattern.type().eContainer(), appendable);
+		if (pattern.recordPattern() != null) {
+			compileRecordPattern(pattern.recordPattern(), appendable);
+		} else {
+			appendable.append(" ").append(pattern.variable().getName());
 		}
 	}
 

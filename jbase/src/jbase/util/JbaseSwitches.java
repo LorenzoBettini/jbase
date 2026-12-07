@@ -34,7 +34,7 @@ public final class JbaseSwitches {
 
 	/** A view of a switch pattern, including the first pattern stored directly on the case. */
 	public record CasePattern(JvmTypeReference type, JvmFormalParameter variable,
-			XJRecordPattern record, boolean isFinal) {
+			XJRecordPattern recordPattern, boolean isFinal) {
 	}
 
 	/** Returns the patterns in source order. */
@@ -143,8 +143,8 @@ public final class JbaseSwitches {
 			return false;
 		}
 		final var records = new JbaseRecordPatterns();
-		return pattern.record() == null
-			|| records.covers(pattern.record(),
+		return pattern.recordPattern() == null
+			|| records.covers(pattern.recordPattern(),
 				records.recordType(patternType, branchType), types);
 	}
 
