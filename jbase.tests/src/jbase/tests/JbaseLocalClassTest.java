@@ -35,12 +35,12 @@ import jbase.testlanguage.jbaseTestlanguage.JbaseTestLanguageModel;
 import jbase.testlanguage.jbaseTestlanguage.JbaseTestlanguageFactory;
 import jbase.testlanguage.jbaseTestlanguage.JbaseTestlanguagePackage;
 import jbase.testlanguage.validation.JbaseTestlanguageValidator;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import jbase.validation.JbaseIssueCodes;
 
 /** Exercises host-defined local declarations through Jbase's shared JVM support. */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseLocalClassTest extends JbaseAbstractCompilerTest {
 	@Inject
 	private ParseHelper<EObject> parser;

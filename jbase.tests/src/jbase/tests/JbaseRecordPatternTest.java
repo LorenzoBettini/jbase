@@ -21,12 +21,12 @@ import org.junit.runner.RunWith;
 
 import com.google.inject.Inject;
 
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import jbase.testlanguage.tests.SealedTypes;
 import jbase.typesystem.JbaseSealedTypeResolver;
 
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseRecordPatternTest extends JbaseAbstractCompilerTest {
 	private static final String IMPORTS = """
 		import jbase.testlanguage.tests.RecordPatternTypes.Point;

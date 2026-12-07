@@ -15,13 +15,13 @@ import org.junit.runner.RunWith;
 
 import com.google.inject.Inject;
 
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import jbase.refactoring.JbaseFunctionalConversion;
 import jbase.refactoring.JbaseFunctionalConversionValidator;
 
 /** Exercises conversion against linked editor resources. */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseFunctionalConversionTest {
 	@Inject private ParseHelper<EObject> parser;
 	@Inject private JbaseFunctionalConversion conversion;

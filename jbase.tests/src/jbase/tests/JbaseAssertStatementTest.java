@@ -2,7 +2,7 @@ package jbase.tests;
 
 import com.google.inject.Inject;
 import jbase.testlanguage.validation.JbaseTestlanguageValidator;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import org.eclipse.xtext.testing.InjectWith;
 import org.eclipse.xtext.testing.XtextRunner;
 import org.eclipse.xtext.xbase.XbasePackage;
@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseAssertStatementTest extends JbaseAbstractCompilerTest {
 
 	@Inject

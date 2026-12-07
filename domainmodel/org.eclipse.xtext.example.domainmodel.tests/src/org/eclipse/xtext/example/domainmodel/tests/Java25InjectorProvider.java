@@ -7,13 +7,13 @@ import org.eclipse.xtext.xbase.testing.OnTheFlyJavaCompiler2;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
-public class Java21InjectorProvider extends DomainmodelInjectorProvider {
+public class Java25InjectorProvider extends DomainmodelInjectorProvider {
 
 	@Singleton
-	private static class Java21OnTheFlyJavaCompiler2 extends OnTheFlyJavaCompiler2 {
+	private static class Java25OnTheFlyJavaCompiler2 extends OnTheFlyJavaCompiler2 {
 		@Inject
-		public Java21OnTheFlyJavaCompiler2(ClassLoader scope) {
-			super(scope, JavaVersion.JAVA21);
+		public Java25OnTheFlyJavaCompiler2(ClassLoader scope) {
+			super(scope, JavaVersion.JAVA25);
 		}
 	}
 
@@ -26,13 +26,13 @@ public class Java21InjectorProvider extends DomainmodelInjectorProvider {
 			// containing the instance of the injector provider (possibly inherited)
 			@Override
 			public ClassLoader bindClassLoaderToInstance() {
-				return Java21InjectorProvider.this.getClass()
+				return Java25InjectorProvider.this.getClass()
 						.getClassLoader();
 			}
 
 			@SuppressWarnings("unused")
 			public Class<? extends OnTheFlyJavaCompiler2> bindOnTheFlyJavaCompiler2() {
-				return Java21OnTheFlyJavaCompiler2.class;
+				return Java25OnTheFlyJavaCompiler2.class;
 			}
 		};
 	}

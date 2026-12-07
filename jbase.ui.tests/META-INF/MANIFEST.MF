@@ -21,7 +21,7 @@ Require-Bundle: jbase.ui,
  org.eclipse.swt,
  org.eclipse.equinox.preferences,
  org.eclipse.ltk.ui.refactoring
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: jbase.ui.tests;x-internal=true
 Import-Package: org.junit.runners;version="4.5.0",
  org.junit.runners.model;version="4.5.0",

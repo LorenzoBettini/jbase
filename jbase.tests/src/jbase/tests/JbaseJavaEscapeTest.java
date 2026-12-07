@@ -35,10 +35,10 @@ import jbase.conversion.JbaseCharacterValueConverter;
 import jbase.conversion.JbaseIdentifierValueConverter;
 import jbase.conversion.JbaseStringValueConverter;
 import jbase.jbase.XJCharLiteral;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseJavaEscapeTest extends JbaseAbstractCompilerTest {
 
 	@Inject

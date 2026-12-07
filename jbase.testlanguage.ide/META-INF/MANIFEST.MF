@@ -11,7 +11,7 @@ Require-Bundle: jbase.testlanguage,
  jbase,
  org.antlr.runtime;bundle-version="[3.2.0,3.2.1)",
  jbase.ide
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: jbase.testlanguage.ide.contentassist.antlr.internal,
  jbase.testlanguage.ide.contentassist.antlr
 Automatic-Module-Name: jbase.testlanguage.ide

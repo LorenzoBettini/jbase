@@ -18,11 +18,11 @@ import org.eclipse.xtext.testing.XtextRunner;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 
 /** Compiles native Java 21 switches and executes their generated code. */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseEnhancedSwitchTest extends JbaseAbstractCompilerTest {
 	@Inject
 	private ParseHelper<EObject> parser;

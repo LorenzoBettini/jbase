@@ -4,7 +4,7 @@ Bundle-Name: Jbase Custom Mwe2
 Bundle-SymbolicName: jbase.mwe2
 Bundle-Version: 1.2.0.qualifier
 Bundle-Vendor: Lorenzo Bettini
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Require-Bundle: org.eclipse.xtext.xtext.generator,
  com.google.inject,
  org.eclipse.xtext

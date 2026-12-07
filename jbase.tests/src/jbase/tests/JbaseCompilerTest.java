@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.google.inject.Inject;
 import jbase.testlanguage.validation.JbaseTestlanguageValidator;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import jbase.jbase.XJJvmFormalParameter;
 import org.eclipse.xtext.EcoreUtil2;
 import org.eclipse.xtext.testing.InjectWith;
@@ -21,7 +21,7 @@ import org.eclipse.xtext.xbase.XClosure;
  * parameters.
  */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseCompilerTest extends JbaseAbstractCompilerTest {
 
 	@Inject

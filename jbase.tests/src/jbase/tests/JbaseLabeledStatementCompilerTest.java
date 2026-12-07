@@ -9,7 +9,7 @@ import jbase.jbase.XJContinueStatement;
 import jbase.jbase.XJLabeledStatement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.EcoreUtil2;
-import jbase.tests.util.Java21JbaseTestlanguageInjectorProvider;
+import jbase.tests.util.Java25JbaseTestlanguageInjectorProvider;
 import org.eclipse.xtext.testing.InjectWith;
 import org.eclipse.xtext.testing.XtextRunner;
 import org.eclipse.xtext.xbase.XBasicForLoopExpression;
@@ -20,7 +20,7 @@ import org.junit.runner.RunWith;
  * Tests Java generation and continue-target resolution for labeled statements.
  */
 @RunWith(XtextRunner.class)
-@InjectWith(Java21JbaseTestlanguageInjectorProvider.class)
+@InjectWith(Java25JbaseTestlanguageInjectorProvider.class)
 public class JbaseLabeledStatementCompilerTest extends JbaseAbstractCompilerTest {
 
 	/**

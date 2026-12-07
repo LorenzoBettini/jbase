@@ -23,7 +23,7 @@ Require-Bundle: jbase.testlanguage;visibility:=reexport,
  jbase.testlanguage.ide,
  jbase.ide
 Import-Package: org.apache.log4j
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: jbase.testlanguage.ui.contentassist,
  jbase.testlanguage.ui.internal,
  jbase.testlanguage.ui.quickfix,
