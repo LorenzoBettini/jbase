@@ -30,6 +30,7 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			import java.util.ArrayList;
 			import java.util.Collections;
 			import java.util.List;
+			import java.util.function.IntBinaryOperator;
 			import java.util.function.IntFunction;
 			import java.util.function.IntSupplier;
 			import java.util.function.IntUnaryOperator;
@@ -148,6 +149,7 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			else System.out.println(matched);
 			Object point = new Point(1, 2);
 			if (point instanceof Point(int x, var y)) System.out.println(x + y);
+			if (point instanceof Point(int x, _)) System.out.println(x);
 			int pointSum = switch (point) {
 				case Point(var x, var y) -> x + y;
 				default -> 0;
@@ -156,6 +158,9 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			int shapeSize = switch (shape) {
 				case Circle circle -> circle.radius();
 				case Square square -> square.side();
+			};
+			int shapeKind = switch (shape) {
+				case Circle _, Square _ -> 1;
 			};
 			Class<?> type = String.class;
 			Class<?> arrayType = String[].class;
@@ -349,6 +354,13 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 				System.out.println(existingInput.read());
 				System.out.println(secondInput.read());
 			}
+			try (var _ = new ByteArrayInputStream(new byte[] {5})) {
+				throw new IOException(text);
+			} catch (IOException _) {
+				System.out.println("ignored");
+			}
+			for (String _ : names) {}
+			IntBinaryOperator select = (_, _) -> 1;
 			synchronized (names) {
 				names.clear();
 			}
@@ -363,6 +375,7 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			import java.util.Collections;
 			import java.util.List;
 			import java.util.function.Function;
+			import java.util.function.IntBinaryOperator;
 			import java.util.function.IntFunction;
 			import java.util.function.IntSupplier;
 			import java.util.function.IntUnaryOperator;
@@ -518,6 +531,9 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			    if ((point instanceof RecordPatternTypes.Point(int x, var y))) {
 			      System.out.println((x + y));
 			    }
+			    if ((point instanceof RecordPatternTypes.Point(int x, _))) {
+			      System.out.println(x);
+			    }
 			    int pointSum = switch (point) {
 			      case RecordPatternTypes.Point(var x, var y) -> {
 			        yield (x + y);
@@ -533,6 +549,11 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			      }
 			      case SealedTypes.Square square -> {
 			        yield square.side();
+			      }
+			    };
+			    int shapeKind = switch (shape) {
+			      case SealedTypes.Circle _, SealedTypes.Square _ -> {
+			        yield 1;
 			      }
 			    };
 			    Class<?> type = String.class;
@@ -823,6 +844,22 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			      System.out.println(existingInput.read());
 			      System.out.println(secondInput.read());
 			    }
+			    try (var _ = new ByteArrayInputStream(new byte[] { 5 })) {
+			      throw new IOException(text);
+			    } catch (final Throwable _t) {
+			      if (_t instanceof IOException) {
+			        final IOException _ = (IOException)_t;
+			        System.out.println("ignored");
+			      } else {
+			        throw Exceptions.sneakyThrow(_t);
+			      }
+			    }
+			    for (String _ : names) {
+			    }
+			    final IntBinaryOperator _function_7 = (int _,int _) -> {
+			      return 1;
+			    };
+			    IntBinaryOperator select = _function_7;
 			    synchronized (names) {
 			      names.clear();
 			    }
