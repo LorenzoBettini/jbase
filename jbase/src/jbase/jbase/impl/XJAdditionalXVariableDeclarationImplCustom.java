@@ -36,4 +36,10 @@ public class XJAdditionalXVariableDeclarationImplCustom extends XJAdditionalXVar
 	private XJVariableDeclaration getContainingVariableDeclaration() {
 		return (XJVariableDeclaration)eContainer();
 	}
+
+	@Override
+	public String getSimpleName() {
+		// Xbase leaves elements without a simple name out of local scopes.
+		return "_".equals(getName()) ? null : super.getSimpleName();
+	}
 }

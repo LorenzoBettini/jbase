@@ -2,9 +2,12 @@ package jbase.util;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.stream.Stream;
 
 import org.eclipse.xtext.common.types.JvmEnumerationType;
+import org.eclipse.xtext.common.types.JvmFormalParameter;
 import org.eclipse.xtext.common.types.JvmGenericType;
+import org.eclipse.xtext.common.types.JvmTypeReference;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
 import org.eclipse.xtext.xbase.XAbstractFeatureCall;
 import org.eclipse.xtext.xbase.XBlockExpression;
@@ -18,14 +21,32 @@ import org.eclipse.xtext.xbase.typesystem.references.LightweightTypeReference;
 
 import jbase.jbase.XJCasePart;
 import jbase.jbase.XJConditionalExpression;
+import jbase.jbase.XJRecordPattern;
 import jbase.jbase.XJSwitchExpression;
+import jbase.typesystem.JbaseInstanceOfTypes;
 import jbase.typesystem.JbaseRecordPatterns;
 import jbase.typesystem.JbaseSealedTypeResolver;
-import jbase.typesystem.JbaseInstanceOfTypes;
 
 /** Shared distinctions between Java switch statements, rules and expressions. */
 public final class JbaseSwitches {
 	private JbaseSwitches() {
+	}
+
+	/** A view of a switch pattern, including the first pattern stored directly on the case. */
+	public record CasePattern(JvmTypeReference type, JvmFormalParameter variable,
+			XJRecordPattern recordPattern, boolean isFinal) {
+	}
+
+	/** Returns the patterns in source order. */
+	public static Stream<CasePattern> patterns(final XJCasePart part) {
+		if (part.getTypeGuard() == null) {
+			return Stream.empty();
+		}
+		return Stream.concat(Stream.of(new CasePattern(part.getTypeGuard(),
+			part.getPatternVariable(), part.getRecordPattern(), part.isFinal())),
+			part.getAdditionalPatterns().stream().map(alternative -> new CasePattern(
+				alternative.getType(), alternative.getPatternVariable(),
+				alternative.getRecordPattern(), alternative.isFinal())));
 	}
 
 	/**
@@ -99,9 +120,8 @@ public final class JbaseSwitches {
 
 	private static boolean hasTotalPattern(final XSwitchExpression expression,
 			final LightweightTypeReference selector, final IResolvedTypes types) {
-		return expression.getCases().stream().map(XJCasePart.class::cast)
-			.anyMatch(part -> isUnconditional(part) && part.getTypeGuard() != null
-				&& coversPattern(part, selector, selector, types));
+		return unguardedPatterns(expression)
+			.anyMatch(pattern -> coversPattern(pattern, selector, selector, types));
 	}
 
 	private static boolean isUnconditional(final XJCasePart part) {
@@ -109,17 +129,22 @@ public final class JbaseSwitches {
 			&& literal.isIsTrue();
 	}
 
-	private static boolean coversPattern(final XJCasePart part,
+	private static Stream<CasePattern> unguardedPatterns(final XSwitchExpression expression) {
+		return expression.getCases().stream().map(XJCasePart.class::cast)
+			.filter(JbaseSwitches::isUnconditional).flatMap(JbaseSwitches::patterns);
+	}
+
+	private static boolean coversPattern(final CasePattern pattern,
 			final LightweightTypeReference patternSource, final LightweightTypeReference branchType,
 			final IResolvedTypes types) {
 		final var patternType = patternSource.getOwner()
-			.toLightweightTypeReference(part.getTypeGuard());
+			.toLightweightTypeReference(pattern.type());
 		if (!patternType.isAssignableFrom(branchType)) {
 			return false;
 		}
 		final var records = new JbaseRecordPatterns();
-		return part.getRecordPattern() == null
-			|| records.covers(part.getRecordPattern(),
+		return pattern.recordPattern() == null
+			|| records.covers(pattern.recordPattern(),
 				records.recordType(patternType, branchType), types);
 	}
 
@@ -148,14 +173,9 @@ public final class JbaseSwitches {
 		if (inferredType != null && !selector.isAssignableFrom(inferredType)) {
 			return true;
 		}
-		for (final var original : expression.getCases()) {
-			final var part = (XJCasePart) original;
-			if (isUnconditional(part) && part.getTypeGuard() != null
-					&& coversPattern(part, selector, branchType, types)) {
-				return true;
-			}
-		}
-		if (coversAllLiterals(expression, branchType)) {
+		if (unguardedPatterns(expression).anyMatch(pattern ->
+				coversPattern(pattern, selector, branchType, types))
+				|| coversAllLiterals(expression, branchType)) {
 			return true;
 		}
 		final var nested = sealedTypeResolver.permittedTypes(expression, branchType);

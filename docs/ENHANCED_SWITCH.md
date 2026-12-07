@@ -61,6 +61,9 @@ control-flow boundaries.
 
 ## Record patterns
 
+A case label can contain multiple patterns that introduce no named bindings.
+See [unnamed variables and patterns](UNNAMED_VARIABLES_AND_PATTERNS.md).
+
 Record patterns can deconstruct externally declared Java records in arrow rules
 and colon groups. For a record `Point(int x, int y)`:
 

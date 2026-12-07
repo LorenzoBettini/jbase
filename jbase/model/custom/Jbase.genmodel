@@ -110,6 +110,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJCasePart/additionalLabels"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJCasePart/patternVariable"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJCasePart/recordPattern"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJCasePart/additionalPatterns"/>
     </genClasses>
     <genClasses ecoreClass="Jbase.ecore#//XJYieldStatement"/>
     <genClasses ecoreClass="Jbase.ecore#//XJRecordPattern">
@@ -118,6 +119,7 @@
     <genClasses ecoreClass="Jbase.ecore#//XJComponentPattern">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJComponentPattern/recordPattern"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Jbase.ecore#//XJComponentPattern/inferred"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Jbase.ecore#//XJComponentPattern/matchAll"/>
     </genClasses>
     <genClasses ecoreClass="Jbase.ecore#//XJAssertStatement">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJAssertStatement/condition"/>
@@ -131,6 +133,12 @@
     <genClasses ecoreClass="Jbase.ecore#//XJLocalClass">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Jbase.ecore#//XJLocalClass/name"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJLocalClass/body"/>
+    </genClasses>
+    <genClasses ecoreClass="Jbase.ecore#//XJSwitchPattern">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute Jbase.ecore#//XJSwitchPattern/final"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJSwitchPattern/type"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJSwitchPattern/recordPattern"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Jbase.ecore#//XJSwitchPattern/patternVariable"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>

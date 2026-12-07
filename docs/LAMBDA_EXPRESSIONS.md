@@ -1,5 +1,8 @@
 # Implementing Java lambda expressions with Xbase
 
+Any number of lambda parameters may be unnamed, as in `(_, _) -> 1`.
+See [unnamed variables and patterns](UNNAMED_VARIABLES_AND_PATTERNS.md).
+
 Jbase parses Java lambda syntax into Xbase's existing `XClosure` model. It
 reuses Xbase's functional interface inference, linking, parameter scopes, and
 lambda compiler, and adds the checks needed by Jbase's Java statement syntax.

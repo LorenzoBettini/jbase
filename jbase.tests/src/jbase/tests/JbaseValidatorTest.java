@@ -1462,9 +1462,10 @@ public class JbaseValidatorTest extends JbaseAbstractTest {
 		final var input = """
 			Class c1 = Class<String>.class;
 			""";
-		final var model = parseHelper.parse(input);
-		validationTestHelper.assertError(model, model.eClass(), Diagnostic.SYNTAX_DIAGNOSTIC,
-				"missing EOF at '>'");
+		final var issues = validationTestHelper.validate(parseHelper.parse(input));
+		assertTrue(issues.toString(), issues.stream().anyMatch(issue ->
+			issue.getSeverity() == Severity.ERROR && Diagnostic.SYNTAX_DIAGNOSTIC.equals(issue.getCode())
+				&& issue.getOffset() == input.indexOf('>')));
 	}
 
 	@Test

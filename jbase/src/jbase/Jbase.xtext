@@ -153,8 +153,8 @@ XVariableDeclaration returns XVariableDeclaration:
 	=>({XJVariableDeclaration}
 	(=>sourceAnnotations+=XAnnotation)*
 	final?='final'?
-	(=>'var' | type=JvmTypeReference) name=ValidID
-	arrayDimensions+=XJArrayDeclaratorDimension*) ('=' right=XExpression)?
+	(=>'var' | type=JvmTypeReference)
+	(name='_' | name=ValidID arrayDimensions+=XJArrayDeclaratorDimension*)) ('=' right=XExpression)?
 	(=>',' additionalVariables+=XJAdditionalXVariableDeclaration)*;
 	// the second predicate is to avoid ambiguities with for loops
 	// that already consider several variable declarations
@@ -163,7 +163,7 @@ XVariableDeclaration returns XVariableDeclaration:
 
 XJAdditionalXVariableDeclaration returns XVariableDeclaration:
 	{XJAdditionalXVariableDeclaration}
-	name=ValidID arrayDimensions+=XJArrayDeclaratorDimension* ('=' right=XExpression)?;
+	(name='_' | name=ValidID arrayDimensions+=XJArrayDeclaratorDimension*) ('=' right=XExpression)?;
 
 XJArrayDeclaratorDimension returns ecore::EString:
 	'[' ']';
@@ -203,16 +203,16 @@ XClosure returns XExpression:
 ;
 
 XJInferredLambdaParameter returns XJJvmFormalParameter:
-	{XJJvmFormalParameter} name=ValidID
+	{XJJvmFormalParameter} name=('_' | ValidID)
 ;
 
 // Leave parameterType unset for inferred parameters and var parameters.
 XJLambdaParameter returns XJJvmFormalParameter:
 	{XJJvmFormalParameter} (=>sourceAnnotations+=XAnnotation)* final?='final'?
-	(=>(var?='var' name=ValidID)
-	| parameterType=XJLambdaParameterType name=ValidID
-		arrayDimensions+=XJArrayDeclaratorDimension*
-	| name=ValidID)
+	(=>(var?='var' name=('_' | ValidID))
+	| parameterType=XJLambdaParameterType
+		(name='_' | name=ValidID arrayDimensions+=XJArrayDeclaratorDimension*)
+	| name=('_' | ValidID))
 ;
 
 // A variable arity lambda parameter has the same type as an array parameter.
@@ -445,7 +445,7 @@ XForLoopExpression returns XExpression:
 // Only enhanced-for parameters may infer their type from the iterable.
 XJForLoopParameter returns XJJvmFormalParameter:
 	{XJJvmFormalParameter} (=>sourceAnnotations+=XAnnotation)* final?='final'?
-	(=>'var' | parameterType=JvmTypeReference) name=ValidID;
+	(=>'var' | parameterType=JvmTypeReference) name=('_' | ValidID);
 
 @Override 
 XBasicForLoopExpression returns XExpression:
@@ -499,16 +499,20 @@ XCasePart returns XJCasePart:
 fragment XJSwitchRuleHead returns XJCasePart:
 	(=>(final?='final'? typeGuard=JvmTypeReference
 		(recordPattern=XJRecordPattern | patternVariable=XJPatternVariable))
-		('when' case=XExpression)?
+		(',' additionalPatterns+=XJSwitchPattern)* ('when' case=XExpression)?
 	| case=XJCaseLabel (',' additionalLabels+=XJCaseLabel)*)
 	arrow?='->';
 
 fragment XJSwitchColonCase returns XJCasePart:
 	(=>(final?='final'? typeGuard=JvmTypeReference
 		(recordPattern=XJRecordPattern | patternVariable=XJPatternVariable))
-		('when' case=XExpression)?
+		(',' additionalPatterns+=XJSwitchPattern)* ('when' case=XExpression)?
 	| case=XJCaseLabel (',' additionalLabels+=XJCaseLabel)*)
 	':' then=XJSwitchStatements;
+
+XJSwitchPattern:
+	final?='final'? type=JvmTypeReference
+	(recordPattern=XJRecordPattern | patternVariable=XJPatternVariable);
 
 // A constant label cannot be a lambda: NAME -> belongs to the switch rule.
 XJCaseLabel returns XExpression:
@@ -554,7 +558,7 @@ XJTryWithResourcesStatement returns XExpression:
 XJTryWithResourcesVariableDeclaration:
 	{XJTryWithResourcesVariableDeclaration} (=>sourceAnnotations+=XAnnotation)*
 	final?='final'?
-	(=>'var' | type=JvmTypeReference) name=ValidID '=' (=>right=XExpression)?
+	(=>'var' | type=JvmTypeReference) name=('_' | ValidID) '=' (=>right=XExpression)?
 	semicolon=';'?
 ;
 
@@ -585,7 +589,7 @@ XTryCatchFinallyExpression returns XExpression:
 
 JbaseCatchFormalParameter returns XJJvmFormalParameter:
 	{XJJvmFormalParameter} (=>sourceAnnotations+=XAnnotation)* final?='final'?
-	parameterType=JbaseCatchTypeReference name=ValidID;
+	parameterType=JbaseCatchTypeReference name=('_' | ValidID);
 
 JbaseCatchTypeReference returns types::JvmTypeReference:
 	JvmTypeReference
@@ -691,7 +695,7 @@ XOtherOperatorExpression returns XExpression:
 ;
 
 XJPatternVariable returns types::JvmFormalParameter:
-	{types::JvmFormalParameter} name=ValidID
+	{types::JvmFormalParameter} name=('_' | ValidID)
 ;
 
 // Components are recursively nested patterns, with var restricted to leaf bindings.
@@ -699,9 +703,9 @@ XJRecordPattern:
 	{XJRecordPattern} '(' (components+=XJComponentPattern (',' components+=XJComponentPattern)*)? ')';
 
 XJComponentPattern:
-	final?='final'?
-	(=>(inferred?='var' name=ValidID)
-	| parameterType=JvmTypeReference (recordPattern=XJRecordPattern | name=ValidID));
+	{XJComponentPattern} (matchAll?='_' | final?='final'?
+		(=>(inferred?='var' name=('_' | ValidID))
+		| parameterType=JvmTypeReference (recordPattern=XJRecordPattern | name=('_' | ValidID))));
 
 @Override 
 OpEquality:

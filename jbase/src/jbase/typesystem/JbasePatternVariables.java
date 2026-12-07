@@ -37,6 +37,11 @@ public class JbasePatternVariables {
 	@Inject
 	private JbaseBreakStatementDetector breakStatementDetector;
 
+	/** Returns whether the pattern variable introduces a name into scope. */
+	public static boolean isNamed(final JvmFormalParameter variable) {
+		return variable != null && variable.getName() != null && !"_".equals(variable.getName());
+	}
+
 	/**
 	 * Assigns types to the bindings of an {@code instanceof} pattern and checks their names.
 	 * The operand must already have been typed. A checkpoint validates declarations
@@ -52,7 +57,9 @@ public class JbasePatternVariables {
 			state.assignType(variable, state.getReferenceOwner()
 				.toLightweightTypeReference(expression.getType()), false);
 			// Validate the declaration even when no guarded expression uses it.
-			state.withTypeCheckpoint(expression).addLocalToCurrentScope(variable);
+			if (isNamed(variable)) {
+				state.withTypeCheckpoint(expression).addLocalToCurrentScope(variable);
+			}
 		}
 		if (expression.getRecordPattern() != null) {
 			new JbaseRecordPatterns().assignTypes(expression.getRecordPattern(), state
@@ -122,7 +129,7 @@ public class JbasePatternVariables {
 			if (instanceOf.getRecordPattern() != null) {
 				return new ArrayList<>(JbaseRecordPatterns.bindings(instanceOf.getRecordPattern()));
 			}
-			if (instanceOf.getPatternVariable() != null) {
+			if (isNamed(instanceOf.getPatternVariable())) {
 				return List.of(instanceOf.getPatternVariable());
 			}
 		}

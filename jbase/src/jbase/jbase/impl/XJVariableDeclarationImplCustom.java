@@ -15,4 +15,10 @@ public class XJVariableDeclarationImplCustom extends XJVariableDeclarationImpl
 	public boolean isWriteable() {
 		return !isFinal() && !(this instanceof XJTryWithResourcesVariableDeclaration);
 	}
+
+	@Override
+	public String getSimpleName() {
+		// Xbase leaves elements without a simple name out of local scopes.
+		return "_".equals(getName()) ? null : super.getSimpleName();
+	}
 }

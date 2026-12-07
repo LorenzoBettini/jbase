@@ -125,6 +125,30 @@ public class JbaseFormatterTest extends JbaseAbstractTest {
 	}
 
 	@Test
+	public void testUnnamedSwitchPatterns() {
+		assertFormatted(request -> {
+			request.setToBeFormatted("""
+				import jbase.testlanguage.tests.RecordPatternTypes.Point;
+				Object value="hello";
+				switch(value){case String _,Integer _:break;case Float _,Point(_, _):break;default:break;}
+				""");
+			request.setExpectation("""
+				import jbase.testlanguage.tests.RecordPatternTypes.Point;
+
+				Object value = "hello";
+				switch (value) {
+					case String _, Integer _:
+					break;
+					case Float _, Point(_, _):
+					break;
+					default:
+					break;
+				}
+				""");
+		});
+	}
+
+	@Test
 	public void testTryWithExistingVariableResource() {
 		assertFormatted(request -> {
 			request.setToBeFormatted("""

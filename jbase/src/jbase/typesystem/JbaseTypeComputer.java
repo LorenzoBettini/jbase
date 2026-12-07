@@ -746,20 +746,7 @@ public class JbaseTypeComputer extends XbaseWithAnnotationsTypeComputer {
 			final ITypeComputationState branch, final LightweightTypeReference selectorType,
 			final ITypeComputationState state) {
 		if (part.getTypeGuard() != null) {
-			final var type = state.getReferenceOwner().toLightweightTypeReference(part.getTypeGuard());
-			final ITypeComputationState typed;
-			if (part.getRecordPattern() == null) {
-				typed = branch.assignType(part.getPatternVariable(), type);
-			} else {
-				new JbaseRecordPatterns().assignTypes(part.getRecordPattern(), type, selectorType, branch);
-				typed = branch.withTypeCheckpoint(part);
-				JbaseRecordPatterns.bindings(part.getRecordPattern()).forEach(typed::addLocalToCurrentScope);
-			}
-			if (part.getCase() != null) {
-				typed.withExpectation(getTypeForName(boolean.class, state))
-					.computeTypes(part.getCase());
-			}
-			return typed;
+			return computePatternLabels(part, branch, selectorType, state);
 		}
 		// Labels remain constants: boxing would emit Integer.valueOf(1) as a case.
 		final var labelType = selectorType.getPrimitiveIfWrapperType();
@@ -769,6 +756,32 @@ public class JbaseTypeComputer extends XbaseWithAnnotationsTypeComputer {
 			branch.withExpectation(labelType).computeTypes(label);
 		}
 		return branch;
+	}
+
+	private ITypeComputationState computePatternLabels(final XJCasePart part,
+			final ITypeComputationState branch, final LightweightTypeReference selectorType,
+			final ITypeComputationState state) {
+		final var bindsNames = part.getAdditionalPatterns().isEmpty();
+		final var typed = branch.withTypeCheckpoint(part);
+		JbaseSwitches.patterns(part).forEach(pattern -> {
+			final var type = state.getReferenceOwner().toLightweightTypeReference(pattern.type());
+			final var recordPattern = pattern.recordPattern();
+			if (recordPattern != null) {
+				new JbaseRecordPatterns().assignTypes(recordPattern, type, selectorType, typed);
+				if (bindsNames) {
+					JbaseRecordPatterns.bindings(recordPattern).forEach(typed::addLocalToCurrentScope);
+				}
+			} else if (pattern.variable() != null) {
+				typed.assignType(pattern.variable(), type, false);
+				if (bindsNames && JbasePatternVariables.isNamed(pattern.variable())) {
+					typed.addLocalToCurrentScope(pattern.variable());
+				}
+			}
+		});
+		if (part.getCase() != null) {
+			typed.withExpectation(getTypeForName(boolean.class, state)).computeTypes(part.getCase());
+		}
+		return typed;
 	}
 
 	private void computeSwitchBody(final XSwitchExpression expression, final XExpression body,

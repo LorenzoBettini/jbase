@@ -1,5 +1,8 @@
 # Try-with-resources
 
+A resource declaration or catch parameter can use `_` when the body does not need its value.
+See [unnamed variables and patterns](UNNAMED_VARIABLES_AND_PATTERNS.md).
+
 Jbase supports resource declarations and Java 9 existing-variable resources:
 
 ```java
