@@ -20,34 +20,15 @@ Jbase. When implementing a gap, add focused regression tests and update
 
 ## Unsupported permanent features
 
-### [ ] Unnamed variables and patterns
+### [x] Unnamed variables and patterns
 
-Java 22 made unnamed variables and patterns permanent (JEP 456). Jbase rejects
-bare `_` as a record component pattern and multiple patterns in one switch
-label. It also reports duplicate variables for repeated `_` declarations in the
-same scope and for repeated `_` lambda parameters. See Oracle's
-[unnamed variables and patterns guide](https://docs.oracle.com/en/java/javase/25/language/unnamed-variables-patterns.html).
+Java 22 made unnamed variables and patterns permanent (JEP 456).
 
-Assuming an external record `Point(int x, int y)`, these forms compile in Java 25:
-
-```java
-Object value = new Point(1, 2);
-if (value instanceof Point(int x, _)) System.out.println(x);
-int kind = switch (value) {
-    case String _, Integer _ -> 1;
-    default -> 0;
-};
-int _ = 1;
-int _ = 2;
-java.util.function.IntBinaryOperator select = (_, _) -> 1;
-```
-
-Simple cases such as `value instanceof String _` and `case String _ -> 1;`
-preserve the underscore in generated Java and compile on Java 25. An individual
-`_` local or lambda parameter compiles as an ordinary named variable. Jbase
-accepts both `int _;` and `int _ = 1; System.out.println(_);`. Java requires an
-initializer in an unnamed local variable declaration statement and forbids
-reading `_`.
+**Implemented:** Jbase supports unnamed locals, loop variables, resources, catch
+and lambda parameters, and pattern variables. Unnamed declarations can repeat
+without introducing a name into scope. A bare `_` matches any record component,
+and a switch label can group patterns that introduce no named bindings.
+See [Unnamed variables and patterns](docs/UNNAMED_VARIABLES_AND_PATTERNS.md).
 
 ### [ ] Other local type declarations
 

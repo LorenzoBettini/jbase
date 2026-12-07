@@ -33,6 +33,10 @@ public final class JavaUnicodeIdentifierTokenSource implements TokenSource {
 		if (firstText == null || firstText.isEmpty()) {
 			return first;
 		}
+		if ("^_".equals(firstText)) {
+			first.setType(Token.INVALID_TOKEN_TYPE);
+			return first;
+		}
 
 		final var initial = readInitial(first, firstText);
 		if (initial == null) {

@@ -25,6 +25,7 @@ import jbase.jbase.XJJvmFormalParameter;
 import jbase.jbase.XJPrefixOperation;
 import jbase.jbase.XJSemicolonStatement;
 import jbase.jbase.XJSwitchExpression;
+import jbase.jbase.XJSwitchPattern;
 import jbase.jbase.XJSwitchStatements;
 import jbase.jbase.XJTryWithResourcesExistingResource;
 import jbase.jbase.XJTryWithResourcesStatement;
@@ -362,11 +363,25 @@ public class JbaseFormatter extends XbaseWithAnnotationsFormatter {
 		}
 		format(expr.getTypeGuard(), document);
 		format(expr.getPatternVariable(), document);
+		format(expr.getRecordPattern(), document);
+		for (final var alternative : expr.getAdditionalPatterns()) {
+			formatSwitchPattern(alternative, document);
+		}
 		format(expr.getCase(), document);
 		for (final XExpression label : expr.getAdditionalLabels()) {
 			format(label, document);
 		}
 		format(expr.getThen(), document);
+	}
+
+	private void formatSwitchPattern(final XJSwitchPattern pattern, final IFormattableDocument document) {
+		document.append(regionFor(pattern).keyword(FINAL), this::oneSpace);
+		if (pattern.getPatternVariable() != null) {
+			document.append(pattern.getType(), this::oneSpace);
+		}
+		format(pattern.getType(), document);
+		format(pattern.getPatternVariable(), document);
+		format(pattern.getRecordPattern(), document);
 	}
 
 	protected void _format(final XJYieldStatement expr, final IFormattableDocument document) {

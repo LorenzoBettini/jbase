@@ -60,6 +60,9 @@ parameters are also rejected.
 
 ## Record patterns
 
+Use a bare `_` to match any record component, or append `_` to a type pattern to discard its binding.
+See [unnamed variables and patterns](UNNAMED_VARIABLES_AND_PATTERNS.md).
+
 Jbase can deconstruct externally declared Java records, including nested and
 generic records and records with no components. For records `Point(int x, int y)`
 and `Segment(Point start, Point end)`:

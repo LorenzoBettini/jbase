@@ -94,6 +94,7 @@ import jbase.jbase.XJVariableDeclaration;
 import jbase.jbase.XJYieldStatement;
 import jbase.jvmmodel.JbaseAnonymousClassUtil;
 import jbase.scoping.featurecalls.JbaseOperatorMapping;
+import jbase.typesystem.JbasePatternVariables;
 import jbase.util.JbaseExpressionHelper;
 import jbase.util.JbaseExpressionHelper.BaseCase;
 import jbase.util.JbaseExpressionHelper.StepCase;
@@ -138,18 +139,18 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 		for (final var pattern : EcoreUtil2.getAllContentsOfType(
 				expression, XJInstanceOfExpression.class)) {
 			final var variable = pattern.getPatternVariable();
-			if (variable != null && !appendable.hasObject(variable.getName())) {
+			if (JbasePatternVariables.isNamed(variable) && !appendable.hasObject(variable.getName())) {
 				appendable.declareVariable(variable, variable.getName());
 			}
 		}
 		for (final var part : EcoreUtil2.getAllContentsOfType(expression, XJCasePart.class)) {
 			final var variable = part.getPatternVariable();
-			if (variable != null && !appendable.hasObject(variable.getName())) {
+			if (JbasePatternVariables.isNamed(variable) && !appendable.hasObject(variable.getName())) {
 				appendable.declareVariable(variable, variable.getName());
 			}
 		}
 		for (final var component : EcoreUtil2.getAllContentsOfType(expression, XJComponentPattern.class)) {
-			if (component.getRecordPattern() == null && !appendable.hasObject(component.getName())) {
+			if (JbasePatternVariables.isNamed(component) && !appendable.hasObject(component.getName())) {
 				appendable.declareVariable(component, component.getName());
 			}
 		}
@@ -649,6 +650,10 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 		for (final var component : pattern.getComponents()) {
 			appendable.append(separator);
 			separator = ", ";
+			if (component.isMatchAll()) {
+				appendable.append("_");
+				continue;
+			}
 			if (component.isFinal()) {
 				appendable.append(FINAL_MODIFIER);
 			}
@@ -686,17 +691,24 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 					tracedAppendable.append(FINAL_MODIFIER);
 				}
 				tracedAppendable.append("var ");
-				final var name = tracedAppendable.declareVariable(varDeclaration,
-					makeJavaIdentifier(varDeclaration.getName()));
-				tracedAppendable.append(name);
+				tracedAppendable.append(declareVariable(varDeclaration, varDeclaration.getName(),
+					tracedAppendable));
 				return type;
 			}
-			if (!customDeclaration.getArrayDimensions().isEmpty()) {
-				super.appendVariableTypeAndName(varDeclaration, appendable);
-				appendArrayDeclaratorDimensions(customDeclaration.getArrayDimensions().size(),
-						appendable);
-				return getLightweightType((XExpression) varDeclaration);
+		}
+		if ("_".equals(varDeclaration.getName())) {
+			if (!varDeclaration.isWriteable()) {
+				appendable.append(FINAL_MODIFIER);
 			}
+			serialize(varDeclaration.getType(), varDeclaration, appendable);
+			appendable.append(" _");
+			return getLightweightType((JvmIdentifiableElement) varDeclaration);
+		}
+		if (varDeclaration instanceof XJVariableDeclaration customDeclaration
+				&& !customDeclaration.getArrayDimensions().isEmpty()) {
+			super.appendVariableTypeAndName(varDeclaration, appendable);
+			appendArrayDeclaratorDimensions(customDeclaration.getArrayDimensions().size(), appendable);
+			return getLightweightType((XExpression) varDeclaration);
 		}
 		if (varDeclaration instanceof XJAdditionalXVariableDeclaration additional
 				&& !additional.getArrayDimensions().isEmpty()) {
@@ -705,6 +717,11 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 			return getLightweightType((XExpression) varDeclaration);
 		}
 		return super.appendVariableTypeAndName(varDeclaration, appendable);
+	}
+
+	private String declareVariable(final JvmIdentifiableElement variable, final String name,
+			final ITreeAppendable appendable) {
+		return "_".equals(name) ? name : appendable.declareVariable(variable, makeJavaIdentifier(name));
 	}
 
 	private void appendArrayDeclaratorDimensions(final int dimensions,
@@ -983,7 +1000,7 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 		for (int i = 0; i < additionalVariables.size(); i++) {
 			loopAppendable.append(", ");
 			XVariableDeclaration initExpression = additionalVariables.get(i);
-			loopAppendable.append(loopAppendable.declareVariable(initExpression, makeJavaIdentifier(initExpression.getName())));
+			loopAppendable.append(declareVariable(initExpression, initExpression.getName(), loopAppendable));
 			loopAppendable.append(" = ");
 			if (initExpression.getRight() != null) {
 				compileAsJavaExpression(initExpression.getRight(), loopAppendable, type);
@@ -1128,14 +1145,21 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 
 	private void compileCaseLabels(final XJCasePart part, final ITreeAppendable appendable) {
 		if (part.getTypeGuard() != null) {
-			if (part.isFinal()) {
-				appendable.append(FINAL_MODIFIER);
-			}
-			getTypeReferenceSerializer().serialize(part.getTypeGuard(), part, appendable);
-			if (part.getRecordPattern() != null) {
-				compileRecordPattern(part.getRecordPattern(), appendable);
-			} else {
-				appendable.append(" ").append(part.getPatternVariable().getName());
+			final var patterns = JbaseSwitches.patterns(part).iterator();
+			while (patterns.hasNext()) {
+				final var pattern = patterns.next();
+				if (pattern.isFinal()) {
+					appendable.append(FINAL_MODIFIER);
+				}
+				getTypeReferenceSerializer().serialize(pattern.type(), pattern.type().eContainer(), appendable);
+				if (pattern.record() != null) {
+					compileRecordPattern(pattern.record(), appendable);
+				} else {
+					appendable.append(" ").append(pattern.variable().getName());
+				}
+				if (patterns.hasNext()) {
+					appendable.append(", ");
+				}
 			}
 			if (part.getCase() != null) {
 				appendable.append(" when ");
@@ -1502,14 +1526,14 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 			final String parentVariable, final ITreeAppendable appendable) {
 		final var parameter = clause.getDeclaredParam();
 		final var sourceParameter = (XJJvmFormalParameter) parameter;
-		if (sourceParameter.getSourceAnnotations().isEmpty()
-				|| !XbaseUsageCrossReferencer.find(parameter, clause.getExpression()).isEmpty()) {
+		if (!"_".equals(parameter.getName()) && (sourceParameter.getSourceAnnotations().isEmpty()
+				|| !XbaseUsageCrossReferencer.find(parameter, clause.getExpression()).isEmpty())) {
 			super.appendCatchClause(clause, ignoredParentIsReferenced, parentVariable, appendable);
 			return;
 		}
 
 		final var type = parameter.getParameterType();
-		final var name = appendable.declareVariable(parameter, makeJavaIdentifier(parameter.getName()));
+		final var name = declareVariable(parameter, parameter.getName(), appendable);
 		appendable.append("if (");
 		var typeToUse = type;
 		if (type instanceof JvmSynonymTypeReference synonym) {
@@ -1602,8 +1626,8 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 			appendable.append("...");
 		}
 		appendable.append(" ");
-		final var name = makeJavaIdentifier(parameter.getName());
-		final var varName = appendable.declareUniqueNameVariable(parameter, name);
+		final var varName = "_".equals(sourceParameter.getName()) ? "_"
+			: appendable.declareUniqueNameVariable(parameter, makeJavaIdentifier(parameter.getName()));
 		appendable.append(varName);
 		for (var dimension = 0; dimension < sourceParameter.getArrayDimensions().size();
 				dimension++) {
@@ -1648,8 +1672,7 @@ public class JbaseXbaseCompiler extends XbaseCompiler {
 			serialize(paramType, expr, appendable);
 		}
 		appendable.append(" ");
-		final String name = makeJavaIdentifier(declaredParam.getName());
-		String varName = appendable.declareVariable(declaredParam, name);
+		final var varName = declareVariable(declaredParam, declaredParam.getName(), appendable);
 		appendable.trace(declaredParam, TypesPackage.Literals.JVM_FORMAL_PARAMETER__NAME, 0).append(varName);
 	}
 

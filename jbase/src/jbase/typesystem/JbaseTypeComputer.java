@@ -746,15 +746,22 @@ public class JbaseTypeComputer extends XbaseWithAnnotationsTypeComputer {
 			final ITypeComputationState branch, final LightweightTypeReference selectorType,
 			final ITypeComputationState state) {
 		if (part.getTypeGuard() != null) {
-			final var type = state.getReferenceOwner().toLightweightTypeReference(part.getTypeGuard());
-			final ITypeComputationState typed;
-			if (part.getRecordPattern() == null) {
-				typed = branch.assignType(part.getPatternVariable(), type);
-			} else {
-				new JbaseRecordPatterns().assignTypes(part.getRecordPattern(), type, selectorType, branch);
-				typed = branch.withTypeCheckpoint(part);
-				JbaseRecordPatterns.bindings(part.getRecordPattern()).forEach(typed::addLocalToCurrentScope);
-			}
+			final var bindsNames = part.getAdditionalPatterns().isEmpty();
+			final var typed = branch.withTypeCheckpoint(part);
+			JbaseSwitches.patterns(part).forEach(pattern -> {
+				final var type = state.getReferenceOwner().toLightweightTypeReference(pattern.type());
+				if (pattern.record() != null) {
+					new JbaseRecordPatterns().assignTypes(pattern.record(), type, selectorType, typed);
+					if (bindsNames) {
+						JbaseRecordPatterns.bindings(pattern.record()).forEach(typed::addLocalToCurrentScope);
+					}
+				} else if (pattern.variable() != null) {
+					typed.assignType(pattern.variable(), type, false);
+					if (bindsNames && JbasePatternVariables.isNamed(pattern.variable())) {
+						typed.addLocalToCurrentScope(pattern.variable());
+					}
+				}
+			});
 			if (part.getCase() != null) {
 				typed.withExpectation(getTypeForName(boolean.class, state))
 					.computeTypes(part.getCase());

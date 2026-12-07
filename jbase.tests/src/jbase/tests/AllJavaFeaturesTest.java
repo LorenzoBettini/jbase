@@ -90,6 +90,7 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			Byte assignedBox;
 			assignedBox = ONE;
 			int count = 0, limit = 3;
+			int _ = 1, _ = 2;
 			(count) = 1;
 			int positiveCount = +count;
 			int promoted = +small;
@@ -428,6 +429,8 @@ public class AllJavaFeaturesTest extends JbaseAbstractCompilerTest {
 			    assignedBox = ONE;
 			    int count = 0;
 			    int limit = 3;
+			    int _ = 1;
+			    int _ = 2;
 			    (count) = 1;
 			    int _plus = (+count);
 			    int positiveCount = _plus;

@@ -176,6 +176,7 @@
     <eStructuralFeatures xsi:type="ecore:EReference" name="additionalLabels" upperBound="-1" eType="ecore:EClass ../../../org.eclipse.xtext.xbase/model/Xbase.ecore#//XExpression" containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="patternVariable" eType="ecore:EClass ../../../org.eclipse.xtext.common.types/model/JavaVMTypes.ecore#//JvmFormalParameter" containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="recordPattern" eType="#//XJRecordPattern" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="additionalPatterns" upperBound="-1" eType="#//XJSwitchPattern" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="XJYieldStatement" eSuperTypes="../../../org.eclipse.xtext.xbase/model/Xbase.ecore#//XReturnExpression"/>
   <eClassifiers xsi:type="ecore:EClass" name="XJRecordPattern">
@@ -184,6 +185,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="XJComponentPattern" eSuperTypes="#//XJJvmFormalParameter">
     <eStructuralFeatures xsi:type="ecore:EReference" name="recordPattern" eType="#//XJRecordPattern" containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="inferred" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="matchAll" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="XJAssertStatement" eSuperTypes="../../../org.eclipse.xtext.xbase/model/Xbase.ecore#//XExpression">
     <eStructuralFeatures xsi:type="ecore:EReference" name="condition" eType="ecore:EClass ../../../org.eclipse.xtext.xbase/model/Xbase.ecore#//XExpression" containment="true"/>
@@ -208,5 +210,11 @@
         <details key="documentation" value="The host-defined members. This body establishes a class boundary for captures and control flow."/>
       </eAnnotations>
     </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="XJSwitchPattern">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="final" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="type" eType="ecore:EClass ../../../org.eclipse.xtext.common.types/model/JavaVMTypes.ecore#//JvmTypeReference" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="recordPattern" eType="#//XJRecordPattern" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="patternVariable" eType="ecore:EClass ../../../org.eclipse.xtext.common.types/model/JavaVMTypes.ecore#//JvmFormalParameter" containment="true"/>
   </eClassifiers>
 </ecore:EPackage>

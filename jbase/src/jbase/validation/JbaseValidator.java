@@ -96,6 +96,7 @@ import jbase.jbase.XJMethodReference;
 import jbase.jbase.XJRecordPattern;
 import jbase.jbase.XJSemicolonStatement;
 import jbase.jbase.XJSwitchExpression;
+import jbase.jbase.XJSwitchPattern;
 import jbase.jbase.XJTryWithResourcesExistingResource;
 import jbase.jbase.XJTryWithResourcesStatement;
 import jbase.jbase.XJTryWithResourcesVariableDeclaration;
@@ -219,6 +220,30 @@ public class JbaseValidator extends AbstractJbaseValidator {
 		}
 	}
 
+	@Check
+	public void checkSwitchPatternAlternatives(final XJCasePart part) {
+		if (part.getAdditionalPatterns().isEmpty()) {
+			return;
+		}
+		final var selector = getActualType(((XSwitchExpression) part.eContainer()).getSwitch());
+		for (final var pattern : JbaseSwitches.patterns(part).toList()) {
+			if (JbasePatternVariables.isNamed(pattern.variable()) || pattern.record() != null
+					&& !JbaseRecordPatterns.bindings(pattern.record()).isEmpty()) {
+				error("A case with multiple patterns cannot declare a named pattern variable",
+					pattern.type(), null, JbaseIssueCodes.INVALID_SWITCH);
+			}
+		}
+		for (final var alternative : part.getAdditionalPatterns()) {
+			final var type = toLightweightTypeReference(alternative.getType());
+			if (type.isPrimitive()) {
+				error("Primitives are not allowed as type guards", alternative.getType(), null,
+					IssueCodes.INVALID_USE_OF_TYPE);
+			} else if (alternative.getRecordPattern() == null) {
+				checkCast(alternative.getType(), type, selector);
+			}
+		}
+	}
+
 	private boolean isExhaustive(final XSwitchExpression expression) {
 		return JbaseSwitches.isExhaustive(expression, batchTypeResolver.resolveTypes(expression),
 			sealedTypeResolver);
@@ -235,24 +260,26 @@ public class JbaseValidator extends AbstractJbaseValidator {
 			super.checkTypeGuardsOrder(expression);
 			return;
 		}
-		final var previous = new ArrayList<XJCasePart>();
+		final var previous = new ArrayList<JbaseSwitches.CasePattern>();
 		final var types = batchTypeResolver.resolveTypes(expression);
 		final var records = new JbaseRecordPatterns();
 		for (final var original : expression.getCases()) {
 			final var part = (XJCasePart) original;
-			if (part.getTypeGuard() == null) {
-				continue;
-			}
-			final var type = toLightweightTypeReference(part.getTypeGuard());
-			if (previous.stream().anyMatch(prior ->
-				toLightweightTypeReference(prior.getTypeGuard()).isAssignableFrom(type)
-					&& (prior.getRecordPattern() == null || part.getRecordPattern() != null
-						&& records.dominates(prior.getRecordPattern(), part.getRecordPattern(), types)))) {
-				error("This case is dominated by a preceding pattern", part.getTypeGuard(), null,
-					IssueCodes.UNREACHABLE_CASE);
+			final var alternatives = JbaseSwitches.patterns(part).toList();
+			final var earlier = new ArrayList<>(previous);
+			for (final var pattern : alternatives) {
+				final var type = toLightweightTypeReference(pattern.type());
+				if (earlier.stream().anyMatch(prior ->
+						toLightweightTypeReference(prior.type()).isAssignableFrom(type)
+						&& (prior.record() == null || pattern.record() != null
+							&& records.dominates(prior.record(), pattern.record(), types)))) {
+					error("This case is dominated by a preceding pattern", pattern.type(), null,
+						IssueCodes.UNREACHABLE_CASE);
+				}
+				earlier.add(pattern);
 			}
 			if (isUnconditionalPattern(part)) {
-				previous.add(part);
+				previous.addAll(alternatives);
 			}
 		}
 	}
@@ -367,14 +394,15 @@ public class JbaseValidator extends AbstractJbaseValidator {
 				JbaseIssueCodes.INVALID_RECORD_PATTERN);
 		}
 		if (pattern.eContainer() instanceof XJCasePart part && part.isFinal()
-				|| pattern.eContainer() instanceof XJComponentPattern component && component.isFinal()) {
+				|| pattern.eContainer() instanceof XJComponentPattern component && component.isFinal()
+				|| pattern.eContainer() instanceof XJSwitchPattern alternative && alternative.isFinal()) {
 			error("A record pattern cannot be final", pattern, null,
 				JbaseIssueCodes.INVALID_RECORD_PATTERN);
 		}
 		checkPatternConversion(declared, source, pattern);
 		for (var i = 0; i < Math.min(fields.size(), pattern.getComponents().size()); i++) {
 			final var component = pattern.getComponents().get(i);
-			if (!component.isInferred() && component.getRecordPattern() == null) {
+			if (!component.isMatchAll() && !component.isInferred() && component.getRecordPattern() == null) {
 				checkExplicitComponent(component,
 					records.componentType(recordRef, fields.get(i)));
 			}
@@ -957,10 +985,24 @@ public class JbaseValidator extends AbstractJbaseValidator {
 	@Override
 	@Check
 	public void checkVariableDeclaration(final XVariableDeclaration declaration) {
+		if ("_".equals(declaration.getName()) && declaration.getRight() == null
+				&& !(declaration instanceof XJTryWithResourcesVariableDeclaration)) {
+			error("An unnamed local variable requires an initializer", declaration,
+				XBASE_PACKAGE.getXVariableDeclaration_Name(), IssueCodes.MISSING_INITIALIZATION);
+			return;
+		}
 		if (isBlankFinalLocal(declaration)) {
 			return;
 		}
 		super.checkVariableDeclaration(declaration);
+	}
+
+	@Override
+	@Check
+	public void checkLocalUsageOfDeclared(final XVariableDeclaration declaration) {
+		if (!"_".equals(declaration.getName())) {
+			super.checkLocalUsageOfDeclared(declaration);
+		}
 	}
 
 	private boolean isBlankFinalLocal(final XVariableDeclaration variable) {

@@ -18,6 +18,7 @@ import jbase.jbase.XJCasePart;
 import jbase.jbase.XJComponentPattern;
 import jbase.jbase.XJInstanceOfExpression;
 import jbase.jbase.XJRecordPattern;
+import jbase.jbase.XJSwitchPattern;
 
 /** Component types and bindings shared by instanceof and switch record patterns. */
 public class JbaseRecordPatterns {
@@ -31,7 +32,7 @@ public class JbaseRecordPatterns {
 	 */
 	public static List<XJComponentPattern> bindings(final XJRecordPattern pattern) {
 		return EcoreUtil2.getAllContentsOfType(pattern, XJComponentPattern.class).stream()
-			.filter(component -> component.getRecordPattern() == null).toList();
+			.filter(JbasePatternVariables::isNamed).toList();
 	}
 
 	/**
@@ -107,7 +108,7 @@ public class JbaseRecordPatterns {
 			final var expected = i < components.size()
 				? componentType(recordRef, components.get(i))
 				: state.getReferenceOwner().newUnknownTypeReference();
-			final var type = component.isInferred() ? expected
+			final var type = component.isMatchAll() || component.isInferred() ? expected
 				: state.getReferenceOwner().toLightweightTypeReference(component.getParameterType());
 			if (component.getRecordPattern() == null) {
 				state.assignType(component, type, false);
@@ -128,6 +129,7 @@ public class JbaseRecordPatterns {
 		return switch (pattern.eContainer()) {
 			case XJInstanceOfExpression expression -> expression.getType();
 			case XJCasePart part -> part.getTypeGuard();
+			case XJSwitchPattern alternative -> alternative.getType();
 			default -> ((XJComponentPattern) pattern.eContainer()).getParameterType();
 		};
 	}
@@ -163,6 +165,8 @@ public class JbaseRecordPatterns {
 				types.getActualType(expression.getExpression());
 			case XJCasePart part -> types.getActualType(
 				((XSwitchExpression) part.eContainer()).getSwitch());
+			case XJSwitchPattern alternative -> types.getActualType(
+				((XSwitchExpression) alternative.eContainer().eContainer()).getSwitch());
 			default -> {
 				final var component = (XJComponentPattern) pattern.eContainer();
 				final var parent = (XJRecordPattern) component.eContainer();
@@ -205,6 +209,9 @@ public class JbaseRecordPatterns {
 
 	private boolean componentDominates(final XJComponentPattern left,
 			final XJComponentPattern right, final IResolvedTypes types) {
+		if (left.isMatchAll()) {
+			return true;
+		}
 		if (left.getRecordPattern() != null) {
 			return right.getRecordPattern() != null
 				&& dominates(left.getRecordPattern(), right.getRecordPattern(), types);
@@ -240,7 +247,8 @@ public class JbaseRecordPatterns {
 				if (!nestedType.isAssignableFrom(expected) || !covers(nested, nestedType, types)) {
 					return false;
 				}
-			} else if (!types.getActualType(component).isAssignableFrom(expected)) {
+			} else if (!component.isMatchAll()
+					&& !types.getActualType(component).isAssignableFrom(expected)) {
 				return false;
 			}
 		}
