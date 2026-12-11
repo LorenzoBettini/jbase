@@ -11,11 +11,13 @@ package org.eclipse.xtext.example.domainmodel.validation;
 import org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage;
 import org.eclipse.xtext.example.domainmodel.domainmodel.Entity;
 import org.eclipse.xtext.example.domainmodel.domainmodel.Feature;
+import org.eclipse.xtext.example.domainmodel.domainmodel.Operation;
 import org.eclipse.xtext.example.domainmodel.domainmodel.PackageDeclaration;
 import org.eclipse.xtext.util.Strings;
 import org.eclipse.xtext.validation.Check;
 import org.eclipse.xtext.validation.ComposedChecks;
 import org.eclipse.xtext.validation.ValidationMessageAcceptor;
+import org.eclipse.xtext.xbase.XBlockExpression;
 import org.eclipse.xtext.xbase.validation.JvmGenericTypeValidator;
 
 /**
@@ -25,6 +27,13 @@ import org.eclipse.xtext.xbase.validation.JvmGenericTypeValidator;
  */
 @ComposedChecks(validators = JvmGenericTypeValidator.class)
 public class DomainmodelValidator extends AbstractDomainmodelValidator {
+	@Check
+	public void checkReturnInOperation(Operation operation) {
+		if (operation.getBody() instanceof XBlockExpression body) {
+			checkMissingReturn(body);
+		}
+	}
+
 	@Check
 	public void checkTypeNameStartsWithCapital(Entity entity) {
 		if (!Character.isUpperCase(entity.getName().charAt(0))) {

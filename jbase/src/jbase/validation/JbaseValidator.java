@@ -1181,7 +1181,8 @@ public class JbaseValidator extends AbstractJbaseValidator {
 	}
 
 	private void errorMissingReturnStatement(final XExpression e) {
-		var source = e instanceof XJSemicolonStatement statement ? statement.getExpression() : e;
+		var source = e instanceof XJSemicolonStatement statement && statement.getExpression() != null
+			? statement.getExpression() : e;
 		error("Missing return", source, null, MISSING_RETURN);
 	}
 

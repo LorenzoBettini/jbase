@@ -8,6 +8,7 @@ import org.eclipse.xtext.common.types.JvmEnumerationType;
 import org.eclipse.xtext.common.types.JvmGenericType;
 import org.eclipse.xtext.common.types.JvmIdentifiableElement;
 import org.eclipse.xtext.common.types.JvmMultiTypeReference;
+import org.eclipse.xtext.common.types.JvmOperation;
 import org.eclipse.xtext.common.types.JvmPrimitiveType;
 import org.eclipse.xtext.common.types.JvmTypeReference;
 import org.eclipse.xtext.common.types.TypesFactory;
@@ -33,6 +34,7 @@ import org.eclipse.xtext.xbase.XVariableDeclaration;
 import org.eclipse.xtext.xbase.XbasePackage;
 import org.eclipse.xtext.xbase.annotations.typesystem.XbaseWithAnnotationsTypeComputer;
 import org.eclipse.xtext.xbase.jvmmodel.IJvmModelAssociations;
+import org.eclipse.xtext.xbase.jvmmodel.ILogicalContainerProvider;
 import org.eclipse.xtext.xbase.typesystem.LocalVariableCapturer;
 import org.eclipse.xtext.xbase.typesystem.computation.ClosureTypeComputer;
 import org.eclipse.xtext.xbase.typesystem.computation.EnumLiteralImporter;
@@ -92,6 +94,9 @@ public class JbaseTypeComputer extends XbaseWithAnnotationsTypeComputer {
 
 	@Inject
 	private IJvmModelAssociations associations;
+
+	@Inject
+	private ILogicalContainerProvider logicalContainers;
 
 	@Inject
 	private Primitives primitives;
@@ -163,6 +168,23 @@ public class JbaseTypeComputer extends XbaseWithAnnotationsTypeComputer {
 		} else {
 			super._computeTypes(call, state);
 		}
+	}
+
+	@Override
+	protected void _computeTypes(final XBlockExpression block, final ITypeComputationState state) {
+		if (!(logicalContainers.getLogicalContainer(block) instanceof JvmOperation)
+				|| state.getExpectations().getFirst().getExpectedType() != null) {
+			super._computeTypes(block, state);
+			return;
+		}
+		// In an inferred method body, the last statement is typed like any other statement.
+		// Explicit returns still use the method's return expectation.
+		state.withinScope(block);
+		for (final var statement : block.getExpressions()) {
+			state.withoutExpectation().computeTypes(statement);
+			addLocalToCurrentScope(statement, state);
+		}
+		state.acceptActualType(getPrimitiveVoid(state), ConformanceFlags.NO_IMPLICIT_RETURN);
 	}
 
 	@Override

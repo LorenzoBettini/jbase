@@ -10,6 +10,9 @@ package org.eclipse.xtext.example.domainmodel.tests
 
 import com.google.inject.Inject
 import org.eclipse.xtext.example.domainmodel.domainmodel.DomainModel
+import org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelFactory
+import org.eclipse.xtext.example.domainmodel.validation.DomainmodelValidator
+import org.eclipse.xtext.example.domainmodel.validation.IssueCodes
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.XtextRunner
 import org.eclipse.xtext.testing.util.ParseHelper
@@ -17,10 +20,14 @@ import org.eclipse.xtext.testing.validation.ValidationTestHelper
 import org.junit.Test
 import org.junit.runner.RunWith
 
+import static jbase.jbase.JbasePackage.Literals.XJ_SEMICOLON_STATEMENT
+import static jbase.validation.JbaseIssueCodes.MISSING_RETURN
+import static org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage.Literals.ENTITY
 import static org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage.Literals.PACKAGE_DECLARATION
 import static org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage.Literals.PROPERTY
 import static org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage.Literals.OPERATION
 import static org.eclipse.xtext.xbase.validation.IssueCodes.*
+import static org.eclipse.xtext.xbase.XbasePackage.Literals.XASSIGNMENT
 import static org.eclipse.xtext.xtype.XtypePackage.Literals.*
 
 import static extension org.junit.Assert.assertEquals
@@ -35,6 +42,31 @@ class ValidationTests {
 	@Inject extension ParseHelper<DomainModel>
 
 	@Inject extension ValidationTestHelper
+	@Inject DomainmodelValidator validator
+
+	@Test def void testAssignmentCannotReplaceReturn() {
+		val source = "entity E { op m(int i) : int { i = 10; } }"
+		val model = source.parse
+		model.assertError(XASSIGNMENT, MISSING_RETURN, source.indexOf("i = 10"), 6, "Missing return")
+	}
+
+	@Test def void testEmptyStatementCannotReplaceReturn() {
+		val source = "entity E { op m() : int { ; } }"
+		val model = source.parse
+		model.assertError(XJ_SEMICOLON_STATEMENT, MISSING_RETURN, source.indexOf(";"), 1,
+			"Missing return")
+	}
+
+	@Test def void testMissingReturnCheckAcceptsOperationWithoutBody() {
+		validator.checkReturnInOperation(DomainmodelFactory.eINSTANCE.createOperation)
+	}
+
+	@Test def void testNamingWarnings() {
+		val model = "entity example { Name : String }".parse
+		model.assertWarning(ENTITY, IssueCodes.INVALID_TYPE_NAME, "Name should start with a capital")
+		model.assertWarning(PROPERTY, IssueCodes.INVALID_FEATURE_NAME,
+			"Name should start with a lowercase")
+	}
 
 	@Test def testImportUnused() throws Exception {
 		'''

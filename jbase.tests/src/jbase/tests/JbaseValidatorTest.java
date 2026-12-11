@@ -1353,6 +1353,16 @@ public class JbaseValidatorTest extends JbaseAbstractTest {
 	}
 
 	@Test
+	public void testMissingReturnStatementAfterEmptyStatement() throws Exception {
+		final var input = """
+			op m() : int {
+				;
+			}
+			""";
+		assertMissingReturn(parseHelper.parse(input), jbasePackage.getXJSemicolonStatement());
+	}
+
+	@Test
 	public void testMissingReturnStatement() throws Exception {
 		// https://github.com/LorenzoBettini/javamm/issues/32
 		final var input = """
