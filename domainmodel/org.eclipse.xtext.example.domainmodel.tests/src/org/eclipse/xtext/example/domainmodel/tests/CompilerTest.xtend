@@ -29,6 +29,38 @@ class CompilerTest {
 	@Inject extension CompilationTestHelper
 	@Inject extension ReflectExtensions
 
+	@Test def void testReturnTypeInferenceDiscardsStatementValues() throws Exception {
+		'''
+			entity Example {
+				op m(int i) {
+					i = 10;
+				}
+				op explicitVoid(int i) : void {
+					i = 10;
+				}
+				op withResult(int i) {
+					if (i >= 0) {
+						return i;
+					}
+					return 0;
+				}
+				op empty() {
+				}
+			}
+		'''.compile [
+			assertTrue(errorsAndWarnings.toString, errorsAndWarnings.empty)
+			assertTrue(singleGeneratedCode.contains("void m(int i) {\n    i = 10;\n  }"))
+			val example = compiledClass.getDeclaredConstructor().newInstance()
+			assertEquals(Void.TYPE, compiledClass.getMethod("m", Integer.TYPE).returnType)
+			assertEquals(Void.TYPE, compiledClass.getMethod("explicitVoid", Integer.TYPE).returnType)
+			assertEquals(Void.TYPE, compiledClass.getMethod("empty").returnType)
+			example.invoke("m", 0)
+			example.invoke("explicitVoid", 0)
+			assertEquals(7, example.invoke("withResult", 7))
+			assertEquals(0, example.invoke("withResult", -1))
+		]
+	}
+
 	@Test def void testEntitySuperclassAndInterfaces() throws Exception {
 		'''
 			entity Foo extends java.util.ArrayList<String>

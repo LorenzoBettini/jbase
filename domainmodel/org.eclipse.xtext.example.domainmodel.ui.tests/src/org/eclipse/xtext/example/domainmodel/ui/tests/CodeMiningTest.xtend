@@ -25,13 +25,26 @@ class CodeMiningTest extends AbstractCodeMiningTest {
 		'''
 			entity E {
 				s: String
-				op getS() { s }
+				op getS() { return s; }
 			}
 		'''.testCodeMining('''
 			1 property | 1 operation
 			entity E {
 				s: String
-				op getS() : String { s }
+				op getS() : String { return s; }
+			}
+		''')
+	}
+
+	@Test def inferred_void_return_type_is_presented_as_code_mining() {
+		'''
+			entity E {
+				op m(int i) { i = 10; }
+			}
+		'''.testCodeMining('''
+			0 properties | 1 operation
+			entity E {
+				op m(int i) : void { i = 10; }
 			}
 		''')
 	}
@@ -40,13 +53,13 @@ class CodeMiningTest extends AbstractCodeMiningTest {
 		'''
 			entity E {
 				s: String
-				op getS() : String { s }
+				op getS() : String { return s; }
 			}
 		'''.testCodeMining('''
 			1 property | 1 operation
 			entity E {
 				s: String
-				op getS() : String { s }
+				op getS() : String { return s; }
 			}
 		''')
 	}

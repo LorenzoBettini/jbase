@@ -272,6 +272,11 @@ package my.model {
 }
 ]
 
+Domainmodel infers e[void] for e[m] because it contains no value-returning
+e[return] statement. The assignment updates the parameter and discards the
+assignment's value. Declaring e[m] with a return type of e[int] would require
+an explicit return value.
+
 You may also want to modify the e[DomainmodelFormatter.xtend] so that it extends
 e[JbaseFormatter] instead of e[XbaseFormatter], so that automatic formatting
 will work for our Java expressions.
