@@ -73,7 +73,27 @@ public class JbaseFormatter extends XbaseWithAnnotationsFormatter {
 
 	@Override
 	public void format(final Object expr, final IFormattableDocument document) {
-		formatUsingPolymorphicDispatcher(expr, document);
+		switch (expr) {
+			case XJAnonymousClass node -> _format(node, document);
+			case XJArrayAccessExpression node -> _format(node, document);
+			case XJArrayConstructorCall node -> _format(node, document);
+			case XJAssertStatement node -> _format(node, document);
+			case XJAssignment node -> _format(node, document);
+			case XJBreakStatement node -> _format(node, document);
+			case XJCasePart node -> _format(node, document);
+			case XJConditionalExpression node -> _format(node, document);
+			case XJContinueStatement node -> _format(node, document);
+			case XJInstanceOfExpression node -> _format(node, document);
+			case XJJvmFormalParameter node -> _format(node, document);
+			case XJLabeledStatement node -> _format(node, document);
+			case XJPrefixOperation node -> _format(node, document);
+			case XJSemicolonStatement node -> _format(node, document);
+			case XJSwitchStatements node -> _format(node, document);
+			case XJTryWithResourcesStatement node -> _format(node, document);
+			case XJVariableDeclaration node -> _format(node, document);
+			case XJYieldStatement node -> _format(node, document);
+			case null, default -> super.format(expr, document);
+		}
 	}
 
 	@Override
