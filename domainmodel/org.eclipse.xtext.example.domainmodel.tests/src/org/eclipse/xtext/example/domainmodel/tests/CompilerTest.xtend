@@ -49,7 +49,8 @@ class CompilerTest {
 			}
 		'''.compile [
 			assertTrue(errorsAndWarnings.toString, errorsAndWarnings.empty)
-			assertTrue(singleGeneratedCode.contains("void m(int i) {\n    i = 10;\n  }"))
+			val generatedCode = singleGeneratedCode.replace("\r\n", "\n")
+			assertTrue(generatedCode, generatedCode.contains("void m(int i) {\n    i = 10;\n  }"))
 			val example = compiledClass.getDeclaredConstructor().newInstance()
 			assertEquals(Void.TYPE, compiledClass.getMethod("m", Integer.TYPE).returnType)
 			assertEquals(Void.TYPE, compiledClass.getMethod("explicitVoid", Integer.TYPE).returnType)
