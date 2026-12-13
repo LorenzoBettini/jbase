@@ -1,13 +1,10 @@
-This example uses Java 25, the _xtext-maven-plugin_, and the Jbase Maven artifacts.
+This example uses Java 25 and the _xtext-maven-plugin_ to compile a Jbasescript
+file. The Jbase reactor builds the language artifacts used by the plugin and
+runs the client's tests.
 
-From the repository root, install Jbase and the Jbasescript DSL into your local Maven repository:
+To build just the client and its reactor dependencies, run this command from the
+repository root.
 
-```
-./mvnw -f jbase.maven.releng/pom.xml clean install -Pjbasescript
-```
-
-Then build and test the standalone client:
-
-```
-./mvnw -f jbase.example.client.maven/pom.xml clean verify
+```sh
+./mvnw -f jbase.releng/pom.xml clean verify -pl :jbase.example.client.maven -am
 ```

@@ -23,19 +23,4 @@
     <module>../jbase.lib</module>
     <module>../jbase</module>
   </modules>
-
-  <profiles>
-    <profile>
-      <!-- also installs in the local maven repo the jbasescript DSL for 
-        testing the jbase.example.client.maven -->
-      <id>jbasescript</id>
-      <activation>
-        <activeByDefault>false</activeByDefault>
-      </activation>
-
-      <modules>
-        <module>../jbase.example.jbasescript</module>
-      </modules>
-    </profile>
-  </profiles>
 </project>
