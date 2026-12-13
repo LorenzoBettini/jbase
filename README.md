@@ -239,7 +239,7 @@ We provide an [Oomph setup](https://wiki.eclipse.org/Eclipse_Installer), which i
 
 ## Compiling From Sources
 To build Jbase locally, use Java 25 and the Maven wrapper (Maven 3.9.9). The build uses the
-released `xtext-tycho-parent` 0.26.0 and targets Xtext 2.44.0, MWE2 2.27.0, and Eclipse 2026-09.
+released `xtext-tycho-parent` 0.27.0 and targets Xtext 2.45.0, MWE2 2.28.0, and Eclipse 2026-12.
 From the repository root, run
 
 ```

@@ -97,7 +97,7 @@
   <setupTask
       xsi:type="setup:VariableTask"
       name="eclipse.target.platform"
-      defaultValue="2026-09"
+      defaultValue="2026-12"
       storageURI="scope://Workspace"/>
   <setupTask
       xsi:type="setup:ResourceCreationTask"
@@ -309,9 +309,9 @@
           rootFolder="${git.clone.location}"
           locateNestedProjects="true"/>
       <repositoryList
-          name="2026-09">
+          name="2026-12">
         <repository
-            url="https://download.eclipse.org/releases/2026-09"/>
+            url="https://download.eclipse.org/releases/2026-12"/>
         <repository
             url="https://artifacts.itemis.cloud/repository/p2/xtext-updates/releases/2.1.1"/>
         <repository
@@ -490,11 +490,11 @@
     <setupTask
         xsi:type="setup:VariableTask"
         name="mwe2.site"
-        value="https://download.eclipse.org/modeling/emft/mwe/updates/releases/2.27.0"/>
+        value="https://download.eclipse.org/modeling/emft/mwe/updates/releases/2.28.0"/>
     <setupTask
         xsi:type="setup:VariableTask"
         name="xtext.site"
-        value="https://download.eclipse.org/modeling/tmf/xtext/updates/releases/2.44.0/"/>
+        value="https://download.eclipse.org/modeling/tmf/xtext/updates/releases/2.45.0/"/>
     <setupTask
         xsi:type="setup.p2:P2Task"
         id="p2.org.eclipse.xtext.3"
@@ -502,7 +502,7 @@
         licenseConfirmationDisabled="true">
       <requirement
           name="org.eclipse.xtext.sdk.feature.group"
-          versionRange="[2.44.0,2.45.0)"
+          versionRange="[2.45.0,2.46.0)"
           filter=""/>
       <requirement
           name="de.itemis.xtext.antlr.feature.feature.group"/>
