@@ -1,9 +1,12 @@
 package jbase.ui.tests;
 
 import jbase.testlanguage.ui.tests.JbaseTestlanguageUiInjectorProvider;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.xtext.testing.InjectWith;
 import org.eclipse.xtext.testing.XtextRunner;
 import org.eclipse.xtext.ui.testing.AbstractContentAssistTest;
+import org.eclipse.xtext.ui.testing.util.IResourcesSetupUtil;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -11,6 +14,13 @@ import org.junit.runner.RunWith;
 @RunWith(XtextRunner.class)
 @InjectWith(JbaseTestlanguageUiInjectorProvider.class)
 public class JbaseContentAssistTest extends AbstractContentAssistTest {
+
+	@BeforeClass
+	public static void setUp() throws CoreException {
+		AbstractContentAssistTest.setUp();
+		// Type proposals use the new project's JDT index, including its JRE libraries.
+		IResourcesSetupUtil.waitForJdtIndex();
+	}
 
 	@Test
 	public void testLocalClassMembersAndCaptures() throws Exception {
