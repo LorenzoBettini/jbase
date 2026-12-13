@@ -1,8 +1,10 @@
 package jbase.ui.tests;
 
 import jbase.testlanguage.ui.tests.JbaseTestlanguageUiInjectorProvider;
+import org.apache.log4j.Level;
 import org.eclipse.xtext.testing.InjectWith;
 import org.eclipse.xtext.testing.XtextRunner;
+import org.eclipse.xtext.testing.logging.LoggingTester;
 import org.eclipse.xtext.ui.testing.AbstractContentAssistTest;
 import org.eclipse.xtext.ui.testing.util.IResourcesSetupUtil;
 import org.junit.BeforeClass;
@@ -94,8 +96,16 @@ public class JbaseContentAssistTest extends AbstractContentAssistTest {
 	}
 
 	@Test
-	public void testKeywordInEmptyProgram() throws Exception {
-		newBuilder().append("w").assertProposal("while");
+	public void testKeywordInEmptyProgram() {
+		LoggingTester.captureLogging(Level.WARN,
+			"org.eclipse.xtext.ui.editor.contentassist.AbstractJavaBasedContentProposalProvider",
+			() -> {
+				try {
+					newBuilder().append("w").assertProposal("while");
+				} catch (Exception e) {
+					throw new AssertionError(e);
+				}
+			}).assertNoLogEntries();
 	}
 
 	@Test

@@ -7,6 +7,7 @@ import java.util.TreeSet;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.Assignment;
+import org.eclipse.xtext.RuleCall;
 import org.eclipse.xtext.common.types.JvmGenericType;
 import org.eclipse.xtext.common.types.TypesPackage;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
@@ -95,6 +96,15 @@ public class JbaseProposalProvider extends AbstractJbaseProposalProvider {
 			final Assignment assignment, final ContentAssistContext context,
 			final ICompletionProposalAcceptor acceptor) {
 		completeXMemberFeatureCall_Member(model, assignment, context, acceptor);
+	}
+
+	@Override
+	public void completeXVariableDeclaration_Name(final EObject model, final Assignment assignment,
+			final ContentAssistContext context, final ICompletionProposalAcceptor acceptor) {
+		// The unnamed-variable branch assigns the '_' keyword directly.
+		if (assignment.getTerminal() instanceof RuleCall) {
+			super.completeXVariableDeclaration_Name(model, assignment, context, acceptor);
+		}
 	}
 
 	/**
