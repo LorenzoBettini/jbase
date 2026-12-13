@@ -8,7 +8,6 @@
  *******************************************************************************/
 package org.eclipse.xtext.example.domainmodel.ui.tests
 
-import org.eclipse.core.runtime.CoreException
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.XtextRunner
 import org.eclipse.xtext.ui.testing.AbstractContentAssistTest
@@ -26,8 +25,7 @@ import static extension org.eclipse.xtext.ui.testing.util.LineDelimiters.toPlatf
 @InjectWith(DomainmodelUiInjectorProvider)
 class ContentAssistTest extends AbstractContentAssistTest {
 
-	@BeforeClass def static void setUp() throws CoreException {
-		AbstractContentAssistTest.setUp()
+	@BeforeClass def static void waitForJavaTypeIndex() {
 		// Type proposals use the new project's JDT index, including its JRE libraries.
 		IResourcesSetupUtil.waitForJdtIndex()
 	}
